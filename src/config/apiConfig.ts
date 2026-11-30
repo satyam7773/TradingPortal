@@ -34,6 +34,8 @@ export const API_ENDPOINTS = {
     IP_DEVICE_DETAILS: `${BASE_URL}/reports/ipDeviceDetails`,
     WEEKLY_ADMIN: `${BASE_URL}/reports/weeklyAdmin`,
     USER_WISE_POSITIONS: `${BASE_URL}/reports/userWisePositions`,
+    USER_WISE_PNL_SUMMARY: `${BASE_URL}/reports/userWisePnlSummary`,
+    SCRIPT_WISE_PNL_SUMMARY: `${BASE_URL}/reports/scripWisePnlSummary`,
   },
 
   // OMS (Order Management System)
@@ -106,6 +108,8 @@ export const API_ENDPOINTS = {
     UPDATE_EXCHANGE_LOT_LIMIT: `${BASE_URL}/user/portal/updateExchangeLotLimit`,
     ADMIN_MESSAGES: `${BASE_URL}/user/settings/adminMessages`,
     SAVE_ADMIN_MESSAGE: `${BASE_URL}/user/settings/saveAdminMessage`,
+    GET_NOTIFICATION_EVENTS: `${BASE_URL}/user/settings/getNotificationEvents`,
+    SAVE_NOTIFICATION_EVENTS: `${BASE_URL}/user/settings/saveNotificationEvents`,
   },
 
   // Portal
@@ -113,7 +117,8 @@ export const API_ENDPOINTS = {
     QUANTITY_GROUP_EXCHANGE_USERID: `${BASE_URL}/user/api/quantity/group/exchange/userid`,
     EXCHANGE_USER_ID: `${BASE_URL}/user/api/v1/portal/exchange/userId`,
     USER_WISE_QUANTITY_GROUP: `${BASE_URL}/user/api/v1/user/wise/quantity/group`,
-    USER_WISE_QUANTITY_GROUP_EXCHANGE: `${BASE_URL}/user/api/v1/user/wise/quantity/group/exchange`,
+    USER_WISE_QUANTITY_GROUP_EXCHANGE_UPDATE: `${BASE_URL}/user/api/v1/user/wise/quantity/group/exchange`,
+    USER_WISE_QUANTITY_GROUP_EXCHANGE: `${BASE_URL}/user/api/v1/user/wise/quantity/group/exchange/scripQty`,
     QUANTITY_GROUPS_USERS: (groupId: string | number, parentId: string | number) =>
       `${BASE_URL}/user/api/v1/portal/quantity-groups/users?groupId=${groupId}&parentId=${parentId}`,
     USERS_GROUPS_DROPDOWN: `${BASE_URL}/user/api/v1/portal/users/groups/dropdown`,

@@ -726,6 +726,7 @@ const Positions: React.FC = () => {
     const mergedConfig = {
       exchange: p.exchange,
       tradeSymbol: p.tradeSymbol,
+      formattedTradeSymbol: p.formattedTradeSymbol,
       instrumentName: p.tradeSymbol,
       script: p.tradeSymbol,
       lotSize: cachedConfig?.lotSize || 100,

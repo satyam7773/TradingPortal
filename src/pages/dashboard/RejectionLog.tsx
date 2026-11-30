@@ -14,12 +14,15 @@ interface RejectionLogData {
   username: string
   tradeBy: string
   tradeSymbol: string
+  exchange: string
   orderType: string
   quantity: number
   price: number
+  referencePrice: number
   ipAddress: string
   deviceId: string
   userId: number
+  orderMethod?: string
 }
 
 interface RejectionResponse {
@@ -437,6 +440,12 @@ const RejectionLog: React.FC<RejectionLogProps> = ({
                       <div className="flex items-center gap-2">Symbol {getSortIcon('tradeSymbol')}</div>
                     </th>
                     <th
+                      className="text-center px-4 py-3 text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('exchange')}
+                    >
+                      <div className="flex items-center justify-center gap-2">Exchange {getSortIcon('exchange')}</div>
+                    </th>
+                    <th
                       className="text-center px-4 py-3 text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap min-w-[100px] cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
                       onClick={() => handleSort('orderType')}
                     >
@@ -453,6 +462,18 @@ const RejectionLog: React.FC<RejectionLogProps> = ({
                       onClick={() => handleSort('price')}
                     >
                       <div className="flex items-center justify-end gap-2">Price {getSortIcon('price')}</div>
+                    </th>
+                    <th
+                      className="text-right px-4 py-3 text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('referencePrice')}
+                    >
+                      <div className="flex items-center justify-end gap-2">Ref. Price {getSortIcon('referencePrice')}</div>
+                    </th>
+                    <th
+                      className="text-left px-4 py-3 text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('orderMethod')}
+                    >
+                      <div className="flex items-center gap-2">Method {getSortIcon('orderMethod')}</div>
                     </th>
                     <th className="text-left px-4 py-3 text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       Device/IP
@@ -483,6 +504,9 @@ const RejectionLog: React.FC<RejectionLogProps> = ({
                         <td className={`px-4 py-3 text-sm font-bold ${sideColorClass}`}>
                           {log.tradeSymbol}
                         </td>
+                        <td className="px-4 py-3 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 rounded">
+                          {log.exchange}
+                        </td>
                         <td className="px-4 py-3 text-center">
                           <span
                             className={`inline-block py-1 px-2 rounded text-[10px] font-bold ${
@@ -499,6 +523,12 @@ const RejectionLog: React.FC<RejectionLogProps> = ({
                         </td>
                         <td className={`px-4 py-3 text-right text-sm font-mono font-bold ${sideColorClass}`}>
                           ₹{log.price.toFixed(2)}
+                        </td>
+                        <td className={`px-4 py-3 text-right text-sm font-mono font-bold ${sideColorClass}`}>
+                          ₹{log.referencePrice.toFixed(2)}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                          {log.orderMethod || '-'}
                         </td>
                         <td className="px-4 py-3 text-[10px] text-slate-700 dark:text-slate-300 leading-tight">
                           {log.deviceId}

@@ -62,6 +62,7 @@ interface UserData {
   isActive: boolean;
   deleteTrade: boolean;
   deleteTradeEnabled: boolean;
+  rental: boolean;
 }
 
 interface UserDetailsModalProps {
@@ -136,6 +137,7 @@ interface ChildUser {
   parentName: string;
   parentUsername: string;
   isActive: boolean;
+  rental?: boolean;
 }
 
 interface UserDetailsResponse {
@@ -680,6 +682,7 @@ const UserDetailsModal: React.FC<UserDetailsModalProps> = ({ user, onClose, onTo
       isActive: apiUser.isActive ?? true,
       deleteTrade: getToggleValue('deleteTrade'),
       deleteTradeEnabled: getToggleEnabled('deleteTrade'),
+      rental: apiUser.rental ?? false,
     };
   };
 
@@ -1093,6 +1096,9 @@ const UserDetailsModal: React.FC<UserDetailsModalProps> = ({ user, onClose, onTo
                                               onClick={() => setSelectedChildUser(transformedUser)}
                                             >
                                               <span className="font-semibold text-slate-800 dark:text-white text-sm truncate hover:text-blue-600 dark:hover:text-blue-400 transition-colors">{childUser.username}</span>
+                                              {transformedUser.rental && (
+                                                <div className="w-5 h-5 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0 text-white text-xs font-bold" title="Rental User">R</div>
+                                              )}
                                               <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${transformedUser.status ? 'bg-green-400 animate-pulse' : 'bg-gray-400'}`}></div>
                                             </div>
                                           </td>

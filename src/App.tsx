@@ -20,7 +20,8 @@ import {
   ScriptMaster,
   TradeMarginPage,
   AdminMessages,
-  CFMarginOnUsers
+  CFMarginOnUsers,
+  NotificationEvents
 } from './pages'
 import CreateNewUser from './pages/user-management/CreateNewUser'
 import MarketWatch from './pages/dashboard/MarketWatch'
@@ -32,6 +33,8 @@ import DeletedTrades from './pages/reports/DeletedTrades'
 import AccountSummary from './pages/reports/AccountSummary'
 import TradeAccount from './pages/reports/TradeAccount'
 import Settlement from './pages/reports/Settlement'
+import UserWisePnlSummary from './pages/reports/UserWisePnlSummary'
+import ScriptWisePnlSummary from './pages/reports/ScriptWisePnlSummary'
 import AppLayout from './components/layout/AppLayout'
 import ScrollToTop from './components/common/ScrollToTop'
 import M2MReport from './pages/dashboard/M2MReport'
@@ -75,6 +78,8 @@ const App: React.FC = () => {
           <Route path="manage-traders" element={<ManageTraders />} />
           <Route path="deleted-trades" element={<DeletedTrades />} />
           <Route path="account-summary" element={<AccountSummary />} />
+          <Route path="userwise-pl-summary" element={<UserWisePnlSummary />} />
+          <Route path="script-pl-summary" element={<ScriptWisePnlSummary />} />
           <Route path="trade-account" element={<TradeAccount />} />
           <Route path="settlement" element={<Settlement />} />
           <Route path="analysis-ip-based" element={<AnalysisIPBased />} />
@@ -82,6 +87,7 @@ const App: React.FC = () => {
           <Route path="file-upload" element={<FileUploadPage />} />
           <Route path="bill-generate" element={<BillGenerate />} />
           <Route path="run-settlement" element={<RunSettlement />} />
+          <Route path="notification-events" element={<NotificationEvents />} />
           <Route path="script-buffer-limit" element={<ScriptBufferLimit />} />
           <Route path="script-master" element={<ScriptMaster />} />
           <Route path="trade-margin" element={<TradeMarginPage />} />

@@ -71,6 +71,7 @@ const initialValues = {
   changePasswordOnFirstLogin: true,
   autoSquareOff: false,
   addMaster: false,
+  rental: false,
   pnlSharing: '',
   brokerageSharing: '',
   exchanges: {
@@ -133,6 +134,7 @@ const CreateNewUser: React.FC = () => {
   const [isFetchingSelectedUserDetails, setIsFetchingSelectedUserDetails] = useState(false)
   const [exchangeGroups, setExchangeGroups] = useState<{ [key: string]: any[] }>({})
   const [groupsLoading, setGroupsLoading] = useState(false)
+  const [loggedInUserRoleId, setLoggedInUserRoleId] = useState<number | null>(null)
 
   // Dynamic validation schema based on selected user role
   const getValidationSchema = () => {
@@ -205,7 +207,8 @@ const CreateNewUser: React.FC = () => {
           }),
         otherwise: (schema) => schema.notRequired()
       }),
-      highTradeLimit: Yup.object().notRequired()
+      highTradeLimit: Yup.object().notRequired(),
+      rental: Yup.boolean()
     })
   }
 
@@ -262,6 +265,7 @@ const CreateNewUser: React.FC = () => {
         }
         const userData = JSON.parse(userDataStr)
         const userId = userData.userId || 2
+        setLoggedInUserRoleId(userData.roleId || null)
 
         const config = await userManagementService.fetchUserConfig(userId)
 
@@ -410,6 +414,7 @@ const CreateNewUser: React.FC = () => {
               parentPnlSharing: apiUserData.parentPnlSharing,
               parentBrkSharing: apiUserData.parentBrkSharing,
               marginSquareOff: marginSquareOffValue,
+              rental: apiUserData.rental ?? false,
               ...(response.data.userProfile && { roleId: response.data.userProfile.roleId })
             })
           }
@@ -492,6 +497,7 @@ const CreateNewUser: React.FC = () => {
         addMaster: editingUser.addMaster ?? false,
         changePasswordOnFirstLogin: editingUser.changePasswordFirstLogin ?? false,
         autoSquareOff: editingUser.marginSquareOff ?? editingUser.autoSquareOff ?? false,
+        rental: editingUser.rental ?? false,
         exchanges: exchangesObj,
         highTradeLimit: highTradeLimitObj,
         bet: editingUser.bet !== undefined ? editingUser.bet : true,
@@ -760,7 +766,8 @@ const CreateNewUser: React.FC = () => {
           changePasswordFirstLogin: values.changePasswordOnFirstLogin,
           highLowTradeLimit,
           allowedExchanges,
-          marginSquareOff: values.autoSquareOff
+          marginSquareOff: values.autoSquareOff,
+          ...(loggedInUserRoleId === 2 && { rental: values.rental })
         }
 
         const response = await userManagementService.editUserDetails(parentUserId, parseInt(editingUserId!), updatePayload)
@@ -809,7 +816,8 @@ const CreateNewUser: React.FC = () => {
           addMaster: values.addMaster,
           changePasswordFirstLogin: values.changePasswordOnFirstLogin,
           marginSquareOff: values.autoSquareOff,
-          allowedExchanges
+          allowedExchanges,
+          ...(loggedInUserRoleId === 2 && { rental: values.rental })
         }
 
         const response = await userManagementService.createUser(apiPayload, selectedUserId)
@@ -1819,6 +1827,29 @@ const CreateNewUser: React.FC = () => {
                               className="sr-only peer"
                             />
                             <div className="relative w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-600 peer-checked:via-pink-600 peer-checked:to-red-600"></div>
+                          </label>
+                        </div>
+                      )}
+
+                      {loggedInUserRoleId === 2 && (
+                        <div className={`flex items-center justify-between p-4 bg-surface-secondary rounded-lg border border-border-primary ${values.rental ? 'opacity-100' : 'opacity-50'}`}>
+                          <div className="flex items-center gap-3">
+                            <div className={`w-8 h-8 ${values.rental ? 'bg-orange-500/20' : 'bg-gray-500/20'} rounded-lg flex items-center justify-center`}>
+                              <TrendingUp className={`w-4 h-4 ${values.rental ? 'text-orange-500' : 'text-gray-500'}`} />
+                            </div>
+                            <div>
+                              <label className="text-sm font-medium text-text-primary cursor-pointer">Rental User</label>
+                              <p className="text-xs text-text-secondary mt-1">Mark user as rental account</p>
+                            </div>
+                          </div>
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={values.rental || false}
+                              onChange={(e) => setFieldValue('rental', e.target.checked)}
+                              className="sr-only peer"
+                            />
+                            <div className="relative w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-orange-500 peer-checked:via-amber-500 peer-checked:to-yellow-500"></div>
                           </label>
                         </div>
                       )}

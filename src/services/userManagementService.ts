@@ -1460,7 +1460,7 @@ class UserManagementService {
     const dynamicUserId = authData.userId;
 
     return await apiClient.put(
-      API_ENDPOINTS.PORTAL.USER_WISE_QUANTITY_GROUP_EXCHANGE,
+      API_ENDPOINTS.PORTAL.USER_WISE_QUANTITY_GROUP_EXCHANGE_UPDATE,
       {
         userId: dynamicUserId, // Use the real ID
         requestTimestamp: Date.now(),
@@ -1768,6 +1768,45 @@ class UserManagementService {
       return response;
     } catch (error) {
       console.error("❌ Failed to fetch IP/Device details:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get User Notification Events settings
+   */
+  async getNotificationEvents(userId: number): Promise<any> {
+    try {
+      const response = await apiClient.post<any>(
+        '/user/settings/getNotificationEvents',
+        {
+          userId,
+          requestTimestamp: Date.now().toString()
+        }
+      );
+      return response.data;
+    } catch (error) {
+      console.error("❌ Failed to fetch notification events:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Save User Notification Events settings
+   */
+  async saveNotificationEvents(userId: number, data: any[]): Promise<any> {
+    try {
+      const response = await apiClient.post<any>(
+        '/user/settings/saveNotificationEvents',
+        {
+          userId,
+          requestTimestamp: Date.now().toString(),
+          data
+        }
+      );
+      return response.data;
+    } catch (error) {
+      console.error("❌ Failed to save notification events:", error);
       throw error;
     }
   }

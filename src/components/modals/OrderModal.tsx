@@ -8,6 +8,7 @@ interface SelectedInstrument {
   config: {
     exchange?: string
     tradeSymbol?: string
+    formattedTradeSymbol?: string
     instrumentName?: string
     script?: string
     lotSize?: number
@@ -335,7 +336,7 @@ const OrderModal: React.FC<OrderModalProps> = ({
               <div>
                 <label className="block text-sm font-bold text-slate-500 mb-2">Symbol</label>
                 <select disabled className="w-full px-3 py-3 bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-lg text-slate-400 font-medium cursor-not-allowed outline-none">
-                  <option>{config?.tradeSymbol || config?.instrumentName || config?.script || 'N/A'}</option>
+                  <option>{config?.formattedTradeSymbol || config?.tradeSymbol || config?.instrumentName || config?.script || 'N/A'}</option>
                 </select>
               </div>
               <div>

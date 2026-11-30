@@ -63,6 +63,14 @@ const BillGenerate: React.FC<BillGenerateProps> = ({ username, userId, roleId, u
         fetchUsers();
     }, [userId]);
 
+    // Auto-select first user by default
+    useEffect(() => {
+        if (users.length > 0 && selectedUserId === 0) {
+            const firstUserId = users[0].id || users[0].userId;
+            setSelectedUserId(firstUserId);
+        }
+    }, [users]);
+
     // Memoize users for SearchableSelect to ensure consistency
     const userOptions = useMemo(() =>
         users.map(u => ({ id: u.id || u.userId, name: u.name || u.userName })),

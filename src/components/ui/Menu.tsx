@@ -122,6 +122,8 @@ const dashboardTabConfigs = {
   '/dashboard/login-history': { title: 'Login History', icon: FileText },
   '/dashboard/groups': { title: 'Groups', icon: Settings },
   '/dashboard/account-summary': { title: 'Account Summary', icon: FileText },
+  '/dashboard/userwise-pl-summary': { title: 'Userwise P&L Summary', icon: FileText },
+  '/dashboard/script-pl-summary': { title: 'Script P&L Summary', icon: FileText },
   '/dashboard/bill-generate': { title: 'Bill Generate', icon: FileText },
   '/dashboard/deleted-trades': { title: 'Deleted Trades', icon: FileText },
   '/dashboard/open-position': { title: '% Open Position', icon: BarChart3 },
@@ -147,6 +149,7 @@ const dashboardTabConfigs = {
   '/dashboard/file-upload': { title: 'File Upload', icon: Upload },
   '/dashboard/change-password': { title: 'Change Password', icon: Lock },
   '/dashboard/run-settlement': { title: 'Run Settlement', icon: Briefcase },
+  '/dashboard/notification-events': { title: 'Notification Events', icon: Settings },
 
 }
 
@@ -392,6 +395,7 @@ export const createExistingMenuItems = (navigate: (path: string) => void, logout
         { label: 'Trade Account', path: '/dashboard/trade-account', action: () => navigate('/dashboard/trade-account') },
         { label: 'Settlement', path: '/dashboard/settlement', action: () => navigate('/dashboard/settlement') },
         { label: 'Account Summary', path: '/dashboard/account-summary', action: () => navigate('/dashboard/account-summary') },
+        // { label: 'Userwise P&L Summary', path: '/dashboard/userwise-pl-summary', action: () => navigate('/dashboard/userwise-pl-summary') },
         { label: 'Bill Generate', path: '/dashboard/bill-generate', action: () => navigate('/dashboard/bill-generate') },
         { label: 'Script Quantity', path: '/dashboard/script-quantity', action: () => navigate('/dashboard/script-quantity') },
         // { label: 'User Credit', path: '/dashboard/user-credit', action: () => navigate('/dashboard/user-credit') },
@@ -424,14 +428,17 @@ export const createExistingMenuItems = (navigate: (path: string) => void, logout
         { label: 'Configure 2FA', path: '/dashboard/configure-2fa', action: () => navigate('/dashboard/configure-2fa') },
         { label: 'Exchange Time Schedule', path: '/dashboard/exchange-schedule', action: () => navigate('/dashboard/exchange-schedule') },
 
-        ...(isAdminOnly ? [{ label: 'Run Settlement', path: '/dashboard/run-settlement', action: () => navigate('/dashboard/run-settlement') }] : []),
+        ...(isAdminOnly ? [
+          { label: 'Run Settlement', path: '/dashboard/run-settlement', action: () => navigate('/dashboard/run-settlement') },
+          { label: 'Notification Events', path: '/dashboard/notification-events', action: () => navigate('/dashboard/notification-events') }
+        ] : []),
 
         ...(isAdminOrMaster ? [
           { label: 'Status Bar', path: '/dashboard/status-bar', action: () => navigate('/dashboard/status-bar') },
           { label: 'Tool Bar', path: '/dashboard/toolbar', action: () => navigate('/dashboard/toolbar') },
           // FILE UPLOAD: Restricted to Admin Only
           ...(isAdminOnly ? [{ label: 'File Upload', path: '/dashboard/file-upload', action: () => navigate('/dashboard/file-upload') }] : [])
-        ] : [])
+        ] : []),
       ]
     },
     {

@@ -968,7 +968,7 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
 
     maxAvailableQuantityRef.current = p.exchange === 'CALLPUT' ? Math.abs(p.quantity) : 999999;
     const cachedConfig = p.token ? instrumentConfigRef.current[p.token] : null;
-    const mergedConfig = { exchange: p.exchange, tradeSymbol: p.tradeSymbol, instrumentName: p.tradeSymbol, script: p.tradeSymbol, lotSize: cachedConfig?.lotSize || 100 };
+    const mergedConfig = { exchange: p.exchange, tradeSymbol: p.tradeSymbol, formattedTradeSymbol: p.formattedTradeSymbol, instrumentName: p.tradeSymbol, script: p.tradeSymbol, lotSize: cachedConfig?.lotSize || 100 };
     if (targetType === 'BUY') {
       orderModal.setBuyOrderQuantity(p.quantity.toString());
       orderModal.setBuyOrderPrice(p.averagePrice.toString());

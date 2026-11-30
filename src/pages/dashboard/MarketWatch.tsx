@@ -250,8 +250,8 @@ const TableRow = memo(({
 
       <td className="px-4 py-2 text-center"><span className="text-slate-300 text-base font-medium">{expiry}</span></td>
       <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-medium text-base ${changes.buyQty ? (changes.buyQty === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.bids?.[0]?.qty || '-'}</span></td>
-      <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-semibold text-base ${changes.bid ? (changes.bid === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.bid.toFixed(2)}</span></td>
-      <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-semibold text-base ${changes.ask ? (changes.ask === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.ask.toFixed(2)}</span></td>
+      <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-semibold text-base ${changes.bid ? (changes.bid === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.bid}</span></td>
+      <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-semibold text-base ${changes.ask ? (changes.ask === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.ask}</span></td>
       <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-medium text-base ${changes.sellQty ? (changes.sellQty === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.asks?.[0]?.qty || '-'}</span></td>
       <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-bold text-base ${changes.ltp ? (changes.ltp === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.ltp.toFixed(2)}</span></td>
       <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-bold text-base text-slate-200`}>{isPositive ? '+' : ''}{change.toFixed(2)}</span></td>
@@ -2152,7 +2152,7 @@ const MarketWatch: React.FC = () => {
                               <div>
                                 <label className="block text-sm font-bold text-blue-600 dark:text-blue-400 mb-2">Symbol</label>
                                 <select className="w-full px-3 py-3 bg-white dark:bg-slate-800 border-2 border-gray-300 dark:border-slate-600 rounded-lg text-gray-900 dark:text-white font-medium focus:outline-none focus:border-blue-500">
-                                  <option>{config?.tradeSymbol || config?.instrumentName || config?.script || 'GOLD 05 Feb 2026'}</option>
+                                  <option>{config?.formattedTradeSymbol || config?.tradeSymbol || config?.instrumentName || config?.script || 'GOLD 05 Feb 2026'}</option>
                                 </select>
                               </div>
                               <div>
@@ -2489,7 +2489,7 @@ const MarketWatch: React.FC = () => {
                               <div>
                                 <label className="block text-sm font-bold text-red-600 dark:text-red-400 mb-2">Symbol</label>
                                 <select className="w-full px-3 py-3 bg-white dark:bg-slate-800 border-2 border-gray-300 dark:border-slate-600 rounded-lg text-gray-900 dark:text-white font-medium focus:outline-none focus:border-red-500">
-                                  <option>{config?.tradeSymbol || config?.instrumentName || config?.script || 'GOLD 05 Feb 2026'}</option>
+                                  <option>{config?.formattedTradeSymbol || config?.tradeSymbol || config?.instrumentName || config?.script || 'GOLD 05 Feb 2026'}</option>
                                 </select>
                               </div>
                               <div>
@@ -2663,7 +2663,7 @@ const MarketWatch: React.FC = () => {
                     <span className="text-xl">📊</span>
                   </div>
                   <h2 className="text-xl font-bold text-white">
-                    Market Picture For ( {selectedScripInfo.config?.exchange || 'N/A'} - {selectedScripInfo.config?.tradeSymbol || selectedScripInfo.config?.instrumentName || selectedScripInfo.config?.script || 'Unknown'} )
+                    Market Picture For ( {selectedScripInfo.config?.exchange || 'N/A'} - {selectedScripInfo.config?.formattedTradeSymbol || selectedScripInfo.config?.tradeSymbol || selectedScripInfo.config?.instrumentName || selectedScripInfo.config?.script || 'Unknown'} )
                   </h2>
                 </div>
                 <button
@@ -2742,7 +2742,7 @@ const MarketWatch: React.FC = () => {
                                 const exchangeInstruments = fullConfig?.instruments?.[config?.exchange || ''] || []
                                 return exchangeInstruments.map((instrument: any) => (
                                   <option key={instrument.instrumentToken} value={instrument.instrumentToken}>
-                                    {instrument.tradeSymbol || instrument.instrumentName || instrument.script}
+                                    {instrument.formattedTradeSymbol || instrument.tradeSymbol || instrument.instrumentName || instrument.script}
                                   </option>
                                 ))
                               })()}
@@ -2766,7 +2766,7 @@ const MarketWatch: React.FC = () => {
                                   {i === 0 ? (liveData.buyQty || 0) : 0}
                                 </div>
                                 <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-blue-600 dark:text-blue-400 font-semibold">
-                                  {liveData.bid.toFixed(2)}
+                                  {liveData.bid}
                                 </div>
                               </div>
                             ))}
@@ -2784,7 +2784,7 @@ const MarketWatch: React.FC = () => {
                             {[...Array(5)].map((_, i) => (
                               <div key={i} className="grid grid-cols-2 gap-2 mb-1">
                                 <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-red-600 dark:text-red-400 font-semibold">
-                                  {liveData.ask.toFixed(2)}
+                                  {liveData.ask}
                                 </div>
                                 <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-red-600 dark:text-red-400 font-semibold">
                                   {i === 0 ? (liveData.sellQty || 0) : 0}

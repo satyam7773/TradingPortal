@@ -59,6 +59,7 @@ interface UserData {
   manualOrderEnabled: boolean;
   deleteTrade: boolean;
   deleteTradeEnabled: boolean;
+  rental: boolean;
 }
 
 interface ToggleSetting {
@@ -89,6 +90,7 @@ interface ApiUser {
   parentName: string;
   parentUsername: string;
   isActive: boolean;
+  rental?: boolean;
 }
 
 const UserList: React.FC = () => {
@@ -235,6 +237,7 @@ const UserList: React.FC = () => {
       deleteTradeEnabled: getToggleEnabled('deleteTrade'),
       marketTradeRight: (getToggleValue('marketTradeRight') || (apiUser as any).marketTradeRight) ?? false,
       mtrToggleEnabled: (getToggleEnabled('marketTradeRight') || (apiUser as any).mtrToggleEnabled) ?? false,
+      rental: apiUser.rental ?? false,
     };
   };
 
@@ -279,7 +282,8 @@ const UserList: React.FC = () => {
           cachedUsers[0].hasOwnProperty('sharing') &&
           cachedUsers[0].hasOwnProperty('parentCredits') &&
           cachedUsers[0].hasOwnProperty('isActive') &&
-          cachedUsers[0].hasOwnProperty('deleteTrade')
+          cachedUsers[0].hasOwnProperty('deleteTrade') &&
+          cachedUsers[0].hasOwnProperty('rental')
         );
 
         if (isValidCache) {
@@ -647,7 +651,7 @@ const UserList: React.FC = () => {
         ) : (
           <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
             <div className="sticky top-0 z-20 px-4 py-2 bg-white/40 dark:bg-slate-800/40 backdrop-blur border-b border-gray-200/50 dark:border-slate-700/50 flex items-center justify-end">
-              <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded">Total: {displayUsers.length}</span>
+              <span className="text-sm font-semibold text-gray-600 dark:text-gray-400 bg-blue-100 dark:bg-blue-900/30 px-3 py-2 rounded">Total: {displayUsers.length}</span>
             </div>
             {/* Single Table with Sticky Header */}
             <table className="w-full table-fixed border-collapse bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 border-none">
@@ -815,6 +819,9 @@ const UserList: React.FC = () => {
                     <td className="px-4 py-2 sticky left-[100px] bg-slate-50 dark:bg-slate-900 z-8">
                       <div className="flex items-center gap-2 cursor-pointer" onClick={() => setSelectedUser(user)}>
                         <span className="font-semibold text-slate-800 dark:text-white text-sm truncate hover:text-blue-600 dark:hover:text-blue-400 transition-colors">{user.username}</span>
+                        {user.rental && (
+                          <div className="w-5 h-5 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0 text-white text-xs font-bold" title="Rental User">R</div>
+                        )}
                         <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse flex-shrink-0"></div>
                       </div>
                     </td>

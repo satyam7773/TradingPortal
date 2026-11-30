@@ -421,6 +421,7 @@ const OrdersPage: React.FC<OrdersPageProps> = ({ cacheData, apiData, onCacheSave
     const mergedConfig = {
       exchange: order.exchange,
       tradeSymbol: order.tradeSymbol,
+      formattedTradeSymbol: order.formattedTradeSymbol,
       instrumentName: order.tradeSymbol,
       script: order.tradeSymbol,
       lotSize: order.lotSize || 1,
