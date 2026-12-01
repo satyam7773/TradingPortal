@@ -80,7 +80,8 @@ const initialValues = {
     sgx: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false },
     cds: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false },
     callput: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false },
-    others: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false }
+    others: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false },
+    ncdex: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false }
   },
   highTradeLimit: {
     nse: false,
@@ -88,7 +89,8 @@ const initialValues = {
     sgx: false,
     cds: false,
     callput: false,
-    others: false
+    others: false,
+    ncdex: false
   }
 }
 
@@ -98,7 +100,8 @@ const exchangeData = [
   { key: 'sgx', name: 'SGX', fullName: 'Singapore Exchange', defaultGroup: 'SGX_500', color: 'bg-purple-500' },
   { key: 'cds', name: 'CDS', fullName: 'Currency Derivatives', defaultGroup: 'CDS_25_Lot', color: 'bg-orange-500' },
   { key: 'callput', name: 'CALLPUT', fullName: 'Options Trading', defaultGroup: 'CALLPUT_10_Lot', color: 'bg-indigo-500' },
-  { key: 'others', name: 'OTHERS', fullName: 'Other Instruments', defaultGroup: 'OTHERS_250', color: 'bg-gray-500' }
+  { key: 'others', name: 'OTHERS', fullName: 'Other Instruments', defaultGroup: 'OTHERS_250', color: 'bg-gray-500' },
+  { key: 'ncdex', name: 'NCDEX', fullName: 'National Commodity & Derivatives Exchange', defaultGroup: 'NCDEX_DEFAULT', color: 'bg-green-500' }
 ]
 
 const CreateNewUser: React.FC = () => {
@@ -127,7 +130,7 @@ const CreateNewUser: React.FC = () => {
   const [editingUser, setEditingUser] = useState<any>(null)
   const [selectedUserAllowedExchanges, setSelectedUserAllowedExchanges] = useState<string[]>([])
   const [selectedUserAllowedExchangeCount, setSelectedUserAllowedExchangeCount] = useState(0)
-  const [selectedUserHighLowTradeLimit, setSelectedUserHighLowTradeLimit] = useState<{ nse: boolean; mcx: boolean; sgx: boolean; cds: boolean; callput: boolean; others: boolean }>({ nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false })
+  const [selectedUserHighLowTradeLimit, setSelectedUserHighLowTradeLimit] = useState<{ nse: boolean; mcx: boolean; sgx: boolean; cds: boolean; callput: boolean; others: boolean; ncdex: boolean }>({ nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false, ncdex: false })
   const [selectedUserParentPnlSharing, setSelectedUserParentPnlSharing] = useState<number>(100)
   const [selectedUserParentBrkSharing, setSelectedUserParentBrkSharing] = useState<number>(100)
   const [selectedUserParentHighLowTradeLimit, setSelectedUserParentHighLowTradeLimit] = useState<string>('')
@@ -436,7 +439,8 @@ const CreateNewUser: React.FC = () => {
         sgx: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false },
         cds: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false },
         callput: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false },
-        others: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false }
+        others: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false },
+        ncdex: { enabled: false, turnoverBrk: false, symbolBrk: false, group: '', highLowLimit: false }
       };
       
       allowedExchangesArr.forEach((ex: any) => {
@@ -464,7 +468,7 @@ const CreateNewUser: React.FC = () => {
         }
       });
 
-      let highTradeLimitObj = { nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false };
+      let highTradeLimitObj = { nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false, ncdex: false };
 
       // Use highLowTradeLimit to set which ones are enabled (not parentHighLowTradeLimit)
       if (editingUser.highLowTradeLimit) {
@@ -526,7 +530,7 @@ const CreateNewUser: React.FC = () => {
       setSelectedUserParentPnlSharing(100)
       setSelectedUserParentBrkSharing(100)
       setSelectedUserParentHighLowTradeLimit('')
-      setSelectedUserHighLowTradeLimit({ nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false })
+      setSelectedUserHighLowTradeLimit({ nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false, ncdex: false })
 
       if (originalUserConfig) {
         setUserConfig(originalUserConfig)
@@ -613,7 +617,7 @@ const CreateNewUser: React.FC = () => {
         })
 
         // Reset and populate High/Low Trade Limit checkboxes using user's own highLowTradeLimit
-        let highTradeLimitObj = { nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false };
+        let highTradeLimitObj = { nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false, ncdex: false };
         
         // Only use user's own highLowTradeLimit, not parent's
         // Parent's parentHighLowTradeLimit is only used to filter which exchanges CAN be shown in UI
@@ -625,7 +629,7 @@ const CreateNewUser: React.FC = () => {
           
           highArr.forEach((ex: string) => {
             const key = ex.trim().toLowerCase();
-            if (key === 'nse' || key === 'mcx' || key === 'sgx' || key === 'cds' || key === 'callput' || key === 'others') {
+            if (key === 'nse' || key === 'mcx' || key === 'sgx' || key === 'cds' || key === 'callput' || key === 'others' || key === 'ncdex') {
               highTradeLimitObj[key as keyof typeof highTradeLimitObj] = true;
             }
           });
@@ -647,7 +651,7 @@ const CreateNewUser: React.FC = () => {
       setSelectedUserAllowedExchanges([])
       setSelectedUserAllowedExchangeCount(0)
       setSelectedUserParentHighLowTradeLimit('')
-      setSelectedUserHighLowTradeLimit({ nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false })
+      setSelectedUserHighLowTradeLimit({ nse: false, mcx: false, sgx: false, cds: false, callput: false, others: false, ncdex: false })
     }
   }
 
@@ -699,7 +703,7 @@ const CreateNewUser: React.FC = () => {
   const handleSubmit = async (values: typeof initialValues, { resetForm }: any) => {
     try {
       // Auto-fix: Ensure all enabled exchanges have proper brokerage flags
-      const allExchanges = ['nse', 'mcx', 'sgx', 'cds', 'callput', 'others']
+      const allExchanges = ['nse', 'mcx', 'sgx', 'cds', 'callput', 'others', 'ncdex']
       allExchanges.forEach(ex => {
         if (values.exchanges[ex as keyof typeof values.exchanges]?.enabled) {
           const exchange = values.exchanges[ex as keyof typeof values.exchanges]
@@ -1048,7 +1052,8 @@ const CreateNewUser: React.FC = () => {
                                         sgx: { enabled: false, turnoverBrk: true, symbolBrk: false, group: values?.exchanges?.sgx?.group || '', highLowLimit: false },
                                         cds: { enabled: false, turnoverBrk: false, symbolBrk: true, group: values?.exchanges?.cds?.group || '', highLowLimit: false },
                                         callput: { enabled: false, turnoverBrk: false, symbolBrk: true, group: values?.exchanges?.callput?.group || '', highLowLimit: false },
-                                        others: { enabled: false, turnoverBrk: true, symbolBrk: false, group: values?.exchanges?.others?.group || '', highLowLimit: false }
+                                        others: { enabled: false, turnoverBrk: true, symbolBrk: false, group: values?.exchanges?.others?.group || '', highLowLimit: false },
+                                        ncdex: { enabled: false, turnoverBrk: false, symbolBrk: true, group: values?.exchanges?.ncdex?.group || '', highLowLimit: false }
                                       })
                                     }
                                   }}

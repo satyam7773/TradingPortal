@@ -26,7 +26,8 @@ const ScriptQuantityModal: React.FC<{ groupId: number; userId: number; exchangeI
 ({ groupId, userId, exchangeId, exchangeName, onClose }) => {
   const [data, setData] = useState<ScriptSetting[]>([]);
   const [loading, setLoading] = useState(false);
-  const isSpecialExchange = ['NSE', 'SGX', 'OTHERS'].includes(exchangeName);
+  // Exchanges that show Qty Max / Breakup Qty instead of Qty Lot / Breakup Lot
+  const isSpecialExchange = ['NSE', 'SGX', 'OTHERS', 'CDS'].includes(exchangeName);
 
   useEffect(() => {
     const fetchData = async () => {

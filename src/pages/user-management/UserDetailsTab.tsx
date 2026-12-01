@@ -89,6 +89,18 @@ const exchangeData = [
     name: 'CALLPUT',
     fullName: 'Options Trading',
     color: 'bg-indigo-500'
+  },
+  {
+    key: 'others',
+    name: 'OTHERS',
+    fullName: 'Other Instruments',
+    color: 'bg-gray-500'
+  },
+  {
+    key: 'ncdex',
+    name: 'NCDEX',
+    fullName: 'National Commodity & Derivatives Exchange',
+    color: 'bg-green-500'
   }
 ]
 

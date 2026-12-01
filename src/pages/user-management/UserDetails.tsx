@@ -59,7 +59,7 @@ const mockUserData = {
     name: 'Sarah Wilson',
     email: 'sarah.wilson@example.com',
     phone: '+1 234 567 8901',
-    exchange: 'NSE,MCX,SGX,CDS,CALLPUT,OTHERS',
+    exchange: 'NSE,MCX,SGX,CDS,CALLPUT,OTHERS,NCDEX',
     status: 'Active',
     totalBalance: 75000,
     marginUsed: 25000,

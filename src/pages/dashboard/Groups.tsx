@@ -85,7 +85,8 @@ const Groups: React.FC = () => {
           'SGX': 3,
           'CDS': 4,
           'CALLPUT': 5,
-          'OTHERS': 6
+          'OTHERS': 6,
+          'NCDEX': 7
         }
 
         

@@ -114,9 +114,7 @@ const BrokerageSettings: React.FC<any> = ({ user, userDetails, onRefresh }) => {
             parentBrokerageRs: item.parentBrokeragePerLot || 0,
             brokeragePerLotFlag: item.brokeragePerLotFlag,
             brokerageTurnoverFlag: item.brokerageTurnoverFlag,
-            turnoverWiseBrokerage: item.brokerageTurnoverFlag
-              ? item.brokerageTurnover
-              : null,
+            turnoverWiseBrokerage: item.brokerageTurnover,
             parentTurnoverWiseBrokerage: item.parentBrokerageTurnover,
             callputBrokeragePerLot: item.callputBrokeragePerLot,
             callputBrokeragePerLotFlag:

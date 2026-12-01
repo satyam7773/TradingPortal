@@ -13,7 +13,8 @@ const ScriptQuantitySettings: React.FC<{ user: any; groupId: number }> = ({ user
   const [qtyMax, setQtyMax] = useState('');
   const [breakup, setBreakup] = useState('');
 
-  const isSpecial = ['NSE', 'SGX', 'OTHERS'].includes(selectedExchange?.name || '');
+  // Exchanges that show Qty Max / Breakup Qty instead of Lot Max / Breakup Lot
+  const isSpecial = ['NSE', 'SGX', 'OTHERS', 'CDS'].includes(selectedExchange?.name || '');
 
   // Helper to format Date
   const formatDate = (dateString: string) => {
