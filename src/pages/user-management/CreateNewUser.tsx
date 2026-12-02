@@ -298,7 +298,7 @@ const CreateNewUser: React.FC = () => {
               if (key in patchedExchanges) {
                 const availableExchangeArray = currentFetchedGroups[key] || [];
                 const defaultGroupIdFallback = availableExchangeArray.length > 0 ? String(availableExchangeArray[0].groupId) : '';
-                const isLockedTurnover = ['nse', 'sgx', 'others'].includes(key);
+                const isLockedTurnover = ['nse', 'sgx', 'others', 'mcx', 'ncdex'].includes(key);
 
                 patchedExchanges[key] = {
                   ...patchedExchanges[key],
@@ -446,7 +446,7 @@ const CreateNewUser: React.FC = () => {
       allowedExchangesArr.forEach((ex: any) => {
         const key = ex.name?.toLowerCase();
         if (key && exchangesObj.hasOwnProperty(key)) {
-          const isLockedTurnover = ['nse', 'sgx', 'others'].includes(key);
+          const isLockedTurnover = ['nse', 'sgx', 'others', 'mcx', 'ncdex'].includes(key);
 
           const fallbackArr = exchangeGroups[key] || [];
           const matchedGroupIdValue = ex.groupId ? String(ex.groupId) : (fallbackArr.length > 0 ? String(fallbackArr[0].groupId) : '');
@@ -461,7 +461,7 @@ const CreateNewUser: React.FC = () => {
         }
       });
 
-      ['nse', 'sgx', 'others'].forEach((key) => {
+      ['nse', 'sgx', 'others', 'mcx', 'ncdex'].forEach((key) => {
         if (exchangesObj[key].enabled) {
           exchangesObj[key].turnoverBrk = true;
           exchangesObj[key].symbolBrk = false;
@@ -1053,7 +1053,7 @@ const CreateNewUser: React.FC = () => {
                                         cds: { enabled: false, turnoverBrk: false, symbolBrk: true, group: values?.exchanges?.cds?.group || '', highLowLimit: false },
                                         callput: { enabled: false, turnoverBrk: false, symbolBrk: true, group: values?.exchanges?.callput?.group || '', highLowLimit: false },
                                         others: { enabled: false, turnoverBrk: true, symbolBrk: false, group: values?.exchanges?.others?.group || '', highLowLimit: false },
-                                        ncdex: { enabled: false, turnoverBrk: false, symbolBrk: true, group: values?.exchanges?.ncdex?.group || '', highLowLimit: false }
+                                        ncdex: { enabled: false, turnoverBrk: true, symbolBrk: false, group: values?.exchanges?.ncdex?.group || '', highLowLimit: false }
                                       })
                                     }
                                   }}
