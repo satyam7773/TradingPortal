@@ -9,6 +9,7 @@ import { API_ENDPOINTS } from '../../config/apiConfig';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import UserDetailsModal from '../user-management/UserDetailsModal';
 import UserScriptPnlDetailModal from '../../components/modals/UserScriptPnlDetailModal';
+import TradesModal from '../../components/modals/TradesModal';
 import { useSorting } from '../../hooks/useSorting';
 
 interface UserWisePnlData {
@@ -65,6 +66,8 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
   toDate: propToDate,
   exchange: propExchange
 }) => {
+  console.log('🔍 [UserWisePnlSummary] Component loaded with:', { scriptToken, scriptDescription, isModal });
+  
   const today = new Date().toLocaleDateString('en-CA');
   const monday = getMondayOfCurrentWeek();
 
@@ -620,7 +623,7 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
         document.body
     )}
 
-    {selectedUserForScripts && (
+    {selectedUserForScripts && !isModal && (
       <UserScriptPnlDetailModal
         isOpen={!!selectedUserForScripts}
         userId={selectedUserForScripts.userId}
@@ -629,6 +632,21 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
         fromDate={filters.fromDate}
         toDate={filters.toDate}
         exchange={filters.exchange}
+      />
+    )}
+
+    {selectedUserForScripts && isModal && (
+      <TradesModal
+        isOpen={!!selectedUserForScripts}
+        token={scriptToken}
+        symbol={scriptDescription}
+        userId={selectedUserForScripts.userId.toString()}
+        username={selectedUserForScripts.username}
+        onClose={() => setSelectedUserForScripts(null)}
+        fromDate={filters.fromDate}
+        toDate={filters.toDate}
+        exchange={filters.exchange}
+        isModalMode={true}
       />
     )}
     </>
