@@ -329,7 +329,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({
           )}
         </div>
 
-        {/* Balance Display */}
+        {/* Balance Display & Messages */}
         {!isFirstLogin && (
           <div className="flex-1 flex justify-center">
             <UserBalance />

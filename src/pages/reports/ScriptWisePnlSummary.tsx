@@ -8,6 +8,7 @@ import { authFetchPost } from '../../utils/authFetch';
 import { API_ENDPOINTS } from '../../config/apiConfig';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import { useSorting } from '../../hooks/useSorting';
+import TradesModal from '../../components/modals/TradesModal';
 import ScriptPnlDetailModal from '../../components/modals/ScriptPnlDetailModal';
 
 interface ScriptWisePnlData {
@@ -71,7 +72,7 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
   const [exchanges, setExchanges] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [symbols, setSymbols] = useState<any[]>([]);
-  const [selectedScript, setSelectedScript] = useState<{ token: number; description: string } | null>(null);
+  const [selectedScript, setSelectedScript] = useState<{ token: number; description: string; userId?: number; username?: string } | null>(null);
   const [summary, setSummary] = useState({
     totalPnl: 0,
     totalBrk: 0,
@@ -98,6 +99,37 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
     ...symbols.map(s => ({ id: String(s.token), name: s.tradeSymbol || s }))
   ], [symbols]);
 
+  // Log incoming props for debugging
+  React.useEffect(() => {
+    console.log('📄 [ScriptWisePnlSummary] Mounted/updated with props:', { 
+      userId, 
+      username, 
+      isModal, 
+      propFromDate, 
+      propToDate, 
+      propExchange 
+    });
+    console.log('📄 [ScriptWisePnlSummary] Current filters state:', { 
+      fromDate: filters.fromDate, 
+      toDate: filters.toDate, 
+      exchange: filters.exchange 
+    });
+  }, [userId, username, isModal, propFromDate, propToDate, propExchange, filters.fromDate, filters.toDate, filters.exchange]);
+
+  // Sync props to filters state when in modal mode
+  React.useEffect(() => {
+    if (!isModal) return;
+    
+    if (propFromDate || propToDate || propExchange) {
+      setFilters(prev => ({
+        ...prev,
+        fromDate: propFromDate || prev.fromDate,
+        toDate: propToDate || prev.toDate,
+        exchange: propExchange || prev.exchange
+      }));
+    }
+  }, [propFromDate, propToDate, propExchange, isModal]);
+
   const handleFetchPnlSummary = async (currentFilters?: typeof filters) => {
     if (!loggedInUserId) {
       toast.error('User not logged in');
@@ -122,11 +154,19 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
         }
       };
 
+      console.log('📄 [ScriptWisePnlSummary] Fetching PnL with dates:', { 
+        from: filtersToUse.fromDate, 
+        to: filtersToUse.toDate, 
+        isModal, 
+        filtersState: filters 
+      });
+
       const response = await authFetchPost(API_ENDPOINTS.REPORTS.SCRIPT_WISE_PNL_SUMMARY, payload);
       const result = await response.json();
 
       if (result?.responseCode === '0' && result.data?.scripWisePnlSummaryData) {
         const pnlList = Array.isArray(result.data.scripWisePnlSummaryData) ? result.data.scripWisePnlSummaryData : [];
+        console.log('📊 [ScriptWisePnlSummary] API Response data:', pnlList.length > 0 ? { ...pnlList[0], _note: 'First item' } : 'Empty list');
         setPnlData(pnlList);
         const totalSize = pnlList.length;
         setTotalRecords(totalSize);
@@ -491,8 +531,8 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
                       <td 
                         className="px-4 py-3 font-semibold text-text-primary truncate cursor-pointer hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition"
                         onClick={() => {
-                          console.log('Script clicked:', { token: row.token, description: row.description });
-                          setSelectedScript({ token: row.token, description: row.description });
+                          console.log('Script clicked:', { token: row.token, description: row.description, userId, username, isModal });
+                          setSelectedScript({ token: row.token, description: row.description, userId, username });
                         }}
                       >
                         {row.description}
@@ -540,7 +580,7 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
     </div>
     </div>
 
-    {selectedScript && (
+    {selectedScript && !isModal && (
       <ScriptPnlDetailModal
         isOpen={!!selectedScript}
         scriptToken={selectedScript.token}
@@ -551,6 +591,22 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
         exchange={filters.exchange}
       />
     )}
+
+    {selectedScript && isModal && userId && (
+      <TradesModal
+        isOpen={!!selectedScript}
+        token={selectedScript.token}
+        symbol={selectedScript.description}
+        exchange={filters.exchange}
+        userId={userId?.toString()}
+        username={username}
+        onClose={() => setSelectedScript(null)}
+        fromDate={filters.fromDate}
+        toDate={filters.toDate}
+        isModalMode={true}
+      />
+    )}
+
     </>
   );
 };

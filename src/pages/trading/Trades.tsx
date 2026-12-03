@@ -100,6 +100,8 @@ interface TradesPageProps {
   token?: number | null; // Token to bind in modal mode
   exchange?: string; // Exchange to bind in modal mode
   hideCheckboxes?: boolean; // Hide checkboxes in modal mode
+  fromDate?: string; // From date to bind in modal mode
+  toDate?: string; // To date to bind in modal mode
 }
 
 const TradesPage: React.FC<TradesPageProps> = ({ 
@@ -114,7 +116,9 @@ const TradesPage: React.FC<TradesPageProps> = ({
   symbol: propsSymbol,
   token: propsToken,
   exchange: propsExchange,
-  hideCheckboxes
+  hideCheckboxes,
+  fromDate: propsFromDate,
+  toDate: propsToDate
 }) => {
   // Detect if in modal mode based on presence of userDetails
   const isModalMode = !!userDetails || !!propsSymbol || !!propsExchange || propsToken !== null;
@@ -175,8 +179,8 @@ const TradesPage: React.FC<TradesPageProps> = ({
   const [selectedOrderType, setSelectedOrderType] = useState<string>(initialFilters.selectedOrderType)
   const [selectedSide, setSelectedSide] = useState<string>(initialFilters.selectedSide)
   
-  const [fromDate, setFromDate] = useState<string>(initialFilters.fromDate)
-  const [toDate, setToDate] = useState<string>(initialFilters.toDate)
+  const [fromDate, setFromDate] = useState<string>(propsFromDate || initialFilters.fromDate)
+  const [toDate, setToDate] = useState<string>(propsToDate || initialFilters.toDate)
   const [liveMode, setLiveMode] = useState(false)
   const [timeEnabled, setTimeEnabled] = useState(initialFilters.timeEnabled)
   const [fromTime, setFromTime] = useState<string>(initialFilters.fromTime)
@@ -224,6 +228,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
   const cacheInitializedRef = useRef(false)
   const metadataLoadedRef = useRef(false)
   const cacheTimerRef = useRef<any>(null)
+  const modalFetchTriggeredRef = useRef(false) // Prevent duplicate fetches in modal mode
 
   const userOptions = useMemo(() => [
     ...users.map(u => ({ id: u.userId, name: u.userName }))
@@ -295,22 +300,56 @@ const TradesPage: React.FC<TradesPageProps> = ({
     metadataLoadedRef.current = true
   }, [isModalMode]) // Only run once per mount
 
-  // Auto-load trades data after metadata is loaded (no cache data or initial load)
-  const autoLoadTriggeredRef = useRef(false)
+  // Sync modal props to state when in modal mode
   useEffect(() => {
-    if (autoLoadTriggeredRef.current) return
+    if (!isModalMode) return
+    
+    // Reset fetch flag when modal props change (new modal opened)
+    modalFetchTriggeredRef.current = false
+    
+    if (propsUserId) setSelectedUserId(parseInt(propsUserId))
+    if (propsFromDate) setFromDate(propsFromDate)
+    if (propsToDate) setToDate(propsToDate)
+    if (propsSymbol) setSelectedSymbol(propsSymbol)
+    if (propsExchange) setSelectedExchange(propsExchange)
+    
+    // After syncing props, trigger fetch if metadata is loaded
+    // Use modalFetchTriggeredRef to prevent multiple calls
+    if (metadataLoadedRef.current && !modalFetchTriggeredRef.current) {
+      modalFetchTriggeredRef.current = true
+      setTimeout(() => {
+        handleView(0)
+      }, 100)
+    }
+  }, [propsUserId, propsFromDate, propsToDate, propsSymbol, propsExchange, propsToken, isModalMode])
+
+  // Auto-fetch trades when dates, token, or user changes in modal mode
+  useEffect(() => {
+    if (!isModalMode) return
     if (!metadataLoadedRef.current) return
+    if (modalFetchTriggeredRef.current) return // Skip if already fetched
+    
+    const timer = setTimeout(() => {
+      handleView(0)
+    }, 100)
+    
+    return () => clearTimeout(timer)
+  }, [fromDate, toDate, propsToken, selectedUserId, isModalMode])
+
+  // Auto-load trades data after metadata is loaded (no cache data or initial load)
+  useEffect(() => {
+    if (!isModalMode) return
+    if (!metadataLoadedRef.current) return
+    if (modalFetchTriggeredRef.current) return // Skip if already fetched
     if (cacheData && apiData?.tradesData) return // Don't auto-load if cache has data
+    if (selectedSymbol || selectedUserId) return // Only auto-load if no filters set
     
-    autoLoadTriggeredRef.current = true
-    
-    // Delay slightly to ensure state is settled
     const timer = setTimeout(() => {
       handleView(0)
     }, 300)
     
     return () => clearTimeout(timer)
-  }, [metadataLoadedRef.current])
+  }, [isModalMode, cacheData, apiData])
 
   // Save filters to cache whenever they change (debounced)
   useEffect(() => {
@@ -365,33 +404,38 @@ const TradesPage: React.FC<TradesPageProps> = ({
   }, [selectedExchange])
 
   const handleView = async (page: number = 0) => {
+    // Prevent concurrent requests
+    if (loading) {
+      console.warn('⚠️ [handleView] Request already in progress, skipping duplicate call')
+      return
+    }
+    
     setLoading(true)
     try {
-      const requestData: any = {
+      // Build request with only fields the API uses
+      const apiParams: any = {
         from: fromDate,
         to: toDate,
         page: page,
-        time: timeEnabled,
-        fromTime: timeEnabled ? fromTime : '00:00:00',
-        toTime: timeEnabled ? toTime : '23:59:59',
-        exchange: selectedExchange !== 'All Exchanges' ? selectedExchange : 'All Exchanges',
-        status: selectedStatus !== 'All' ? selectedStatus : 'All',
-        orderType: selectedOrderType !== 'All' ? selectedOrderType : 'All',
-        side: selectedSide !== 'Both' ? selectedSide : 'Both'
+        exchange: selectedExchange !== 'All Exchanges' ? selectedExchange : 'All Exchanges'
       }
 
-      // Pass tradeSymbol - use token if in modal mode from Positions, otherwise use selected symbol
-      if (propsToken) {
-        // From modal mode with token - pass token as string
-        requestData.tradeSymbol = propsToken.toString()
+      // Pass tradeSymbol - API expects token value, not symbol name
+      if (propsToken !== undefined && propsToken !== null) {
+        // From modal mode with token - pass token value directly
+        apiParams.tradeSymbol = propsToken.toString()
       } else if (selectedSymbol) {
-        // From dashboard mode - pass symbol name
-        requestData.tradeSymbol = selectedSymbol
+        // From dashboard mode - pass selected symbol (which should be token value)
+        apiParams.tradeSymbol = selectedSymbol
       }
 
       // Always use selectedUserId if > 0, otherwise fall back to loggedInUserId
       const userIdForRequest = selectedUserId > 0 ? selectedUserId : loggedInUserId
-      const response = await userManagementService.fetchTrades(userIdForRequest, { ...requestData, userId: userIdForRequest })
+      
+      // The API expects userId as the first parameter
+      // Ensure userId is explicitly included in params
+      console.log('📊 [handleView] API request:', { userIdForRequest, params: { ...apiParams, userId: userIdForRequest } })
+      const response = await userManagementService.fetchTrades(userIdForRequest, { ...apiParams, userId: userIdForRequest })
 
       if (response?.responseCode === '0') {
         const tradesList = response.data?.trades || response.data?.content || response.data || []
@@ -403,12 +447,14 @@ const TradesPage: React.FC<TradesPageProps> = ({
         setCurrentPage(page)
       } else {
         // Clear table on error
+        console.error('❌ [handleView] API error:', response?.responseMessage, { fromDate, toDate })
         setTradesData([])
         setTotalRecords(0)
         setTotalPages(0)
         toast.error(response?.responseMessage || 'Failed to fetch trades')
       }
     } catch (error: any) {
+      console.error('❌ [handleView] Exception:', error, { fromDate, toDate })
       setTradesData([])
       setTotalRecords(0)
       setTotalPages(0)

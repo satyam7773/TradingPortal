@@ -22,9 +22,7 @@ const UserScriptPnlDetailModal: React.FC<UserScriptPnlDetailModalProps> = ({
   toDate,
   exchange
 }) => {
-  React.useEffect(() => {
-    console.log('UserScriptPnlDetailModal mounted/updated:', { isOpen, userId, username });
-  }, [isOpen, userId, username]);
+
 
   if (!isOpen) return null;
 

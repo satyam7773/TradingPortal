@@ -954,7 +954,7 @@ class UserManagementService {
         from: params.from || new Date().toISOString().split("T")[0],
         to: params.to || new Date().toISOString().split("T")[0],
         exchange: params.exchange || "",
-        userId: params.userId !== undefined ? params.userId : 0,
+        userId: params.userId !== undefined ? params.userId : userId,  // Use first param as fallback, not 0
         page: params.page || 0,
         tradeSymbol: params.tradeSymbol || "",
       },

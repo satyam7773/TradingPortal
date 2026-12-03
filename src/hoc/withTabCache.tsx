@@ -45,8 +45,15 @@ export const withTabCache = <P extends object>(
       return found
     }, [tabs, location.pathname])
 
-    // Register this page as a tab on mount
+    // Register this page as a tab on mount (skip if in modal mode)
     useEffect(() => {
+      // Skip tab registration for modal mode components
+      const isModalMode = (props as any).isModalMode
+      if (isModalMode) {
+        log(`⏭️ Skipping tab registration (modal mode)`)
+        return
+      }
+      
       log(`📝 Registering tab for path: ${location.pathname}`)
       addTab({
         title: options.title,
@@ -54,7 +61,7 @@ export const withTabCache = <P extends object>(
       })
       // Reset restoration flag when component mounts (tab switch)
       hasRestoredRef.current = false
-    }, [location.pathname, addTab])
+    }, [location.pathname, addTab, props])
 
     // Handle cache save (memoized to prevent infinite loops)
     const handleCacheSave = useCallback((filterState: any, apiData?: any) => {
