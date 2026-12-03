@@ -27,7 +27,8 @@ const EXCHANGES: ExchangeOption[] = [
   { id: 3, name: 'SGX' },
   { id: 4, name: 'CDS' },
   { id: 5, name: 'CALLPUT' },
-  { id: 6, name: 'OTHERS' }
+  { id: 6, name: 'OTHERS' },
+  { id: 7, name: 'NCDEX' }
 ]
 
 const ExchangeSchedulePage: React.FC = () => {
