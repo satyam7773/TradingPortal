@@ -227,7 +227,7 @@ const PositionDetailsModal: React.FC<PositionDetailsModalProps> = ({
                 filteredPositions.map((p) => {
                   // ✅ MATCH POSITIONS.TSX LOGIC: Use bid/ask based on position type
                   const tick = liveTicks[p.token];
-                  const price = p.position === "BUY" ? tick?.bid : tick?.ask;
+                  const price = p.position === "BUY" ? (tick?.bid === 0 ? tick?.ltp : tick?.bid) : (tick?.ask === 0 ? tick?.ltp : tick?.ask);
                   const livePrice = price || p.ltp;
                   
                   // ✅ MATCH POSITIONS.TSX LOGIC: Correct P&L calculation

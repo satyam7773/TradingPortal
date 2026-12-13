@@ -253,12 +253,12 @@ const TableRow = memo(({
       <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-semibold text-base ${changes.bid ? (changes.bid === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.bid}</span></td>
       <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-semibold text-base ${changes.ask ? (changes.ask === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.ask}</span></td>
       <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-medium text-base ${changes.sellQty ? (changes.sellQty === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.asks?.[0]?.qty || '-'}</span></td>
-      <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-bold text-base ${changes.ltp ? (changes.ltp === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.ltp.toFixed(2)}</span></td>
-      <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-bold text-base text-slate-200`}>{isPositive ? '+' : ''}{change.toFixed(2)}</span></td>
-      <td className="px-4 py-2 text-center"><span className="text-slate-300 text-base font-medium">{instrument.open.toFixed(2)}</span></td>
-      <td className="px-4 py-2 text-center"><span className="text-slate-300 text-base font-medium">{instrument.high.toFixed(2)}</span></td>
-      <td className="px-4 py-2 text-center"><span className="text-slate-300 text-base font-medium">{instrument.low.toFixed(2)}</span></td>
-      <td className="px-4 py-2 text-center"><span className="text-slate-300 text-base font-medium">{instrument.close.toFixed(2)}</span></td>
+      <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-bold text-base ${changes.ltp ? (changes.ltp === 'up' ? 'bg-blue-700 text-white' : 'bg-red-700 text-white') : 'text-slate-200'}`}>{instrument.ltp.toFixed(4)}</span></td>
+      <td className="px-4 py-2 text-center"><span className={`inline-block px-3 py-1.5 rounded-lg font-bold text-base text-slate-200`}>{isPositive ? '+' : ''}{change.toFixed(4)}</span></td>
+      <td className="px-4 py-2 text-center"><span className="text-slate-300 text-base font-medium">{instrument.open.toFixed(4)}</span></td>
+      <td className="px-4 py-2 text-center"><span className="text-slate-300 text-base font-medium">{instrument.high.toFixed(4)}</span></td>
+      <td className="px-4 py-2 text-center"><span className="text-slate-300 text-base font-medium">{instrument.low.toFixed(4)}</span></td>
+      <td className="px-4 py-2 text-center"><span className="text-slate-300 text-base font-medium">{instrument.close.toFixed(4)}</span></td>
       <td className="px-4 py-2 text-center"><span className="text-slate-400 text-xs font-mono whitespace-nowrap">{lastTradedTime}</span></td>
         </tr>
       )}
@@ -1312,7 +1312,7 @@ const MarketWatch: React.FC = () => {
     if (showBuyOrderModal && selectedOrderInstrument && buyOrderType === 'MARKET') {
       const liveData = feedData.find(item => item.insToken === selectedOrderInstrument.token);
       if (liveData) {
-        setBuyOrderPrice(liveData.ask.toFixed(2));
+        setBuyOrderPrice(liveData.ask.toFixed(4));
       }
     }
     // When switching AWAY from MARKET to LIMIT, we don't clear the price, 
@@ -1327,7 +1327,7 @@ const MarketWatch: React.FC = () => {
       const liveData = feedData.find(item => item.insToken === selectedOrderInstrument.token);
       if (liveData) {
         // For Sell orders, we usually track the BID price (what buyers are offering)
-        setSellOrderPrice(liveData.bid.toFixed(2));
+        setSellOrderPrice(liveData.bid.toFixed(4));
       }
     }
     // If type is LIMIT or SL, this effect does nothing, 
@@ -2804,7 +2804,7 @@ const MarketWatch: React.FC = () => {
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
                             <span className="font-bold text-gray-700 dark:text-gray-300">LTP :</span>
                             <span className={`font-bold text-lg ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                              {liveData.ltp.toFixed(2)}
+                              {liveData.ltp.toFixed(4)}
                             </span>
                           </div>
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
@@ -2816,7 +2816,7 @@ const MarketWatch: React.FC = () => {
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
                             <span className="font-bold text-gray-700 dark:text-gray-300">Net Change :</span>
                             <span className={`font-bold ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                              {change.toFixed(2)}
+                              {change.toFixed(4)}
                             </span>
                           </div>
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
@@ -2840,7 +2840,7 @@ const MarketWatch: React.FC = () => {
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
                             <span className="font-bold text-gray-700 dark:text-gray-300">ATP :</span>
                             <span className="font-semibold text-gray-900 dark:text-gray-100">
-                              {liveData.avgPrice?.toFixed(2) || '0.00'}
+                              {liveData.avgPrice?.toFixed(4) || '0.0000'}
                             </span>
                           </div>
                           <div className="flex justify-between items-center">
@@ -2853,37 +2853,37 @@ const MarketWatch: React.FC = () => {
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
                             <span className="font-bold text-gray-700 dark:text-gray-300">OPEN :</span>
                             <span className="font-semibold text-gray-900 dark:text-gray-100">
-                              {liveData.open.toFixed(2)}
+                              {liveData.open.toFixed(4)}
                             </span>
                           </div>
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
                             <span className="font-bold text-gray-700 dark:text-gray-300">CLOSE :</span>
                             <span className="font-semibold text-gray-900 dark:text-gray-100">
-                              {liveData.close.toFixed(2)}
+                              {liveData.close.toFixed(4)}
                             </span>
                           </div>
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
                             <span className="font-bold text-gray-700 dark:text-gray-300">HIGH :</span>
                             <span className="font-semibold text-gray-900 dark:text-gray-100">
-                              {liveData.high.toFixed(2)}
+                              {liveData.high.toFixed(4)}
                             </span>
                           </div>
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
                             <span className="font-bold text-gray-700 dark:text-gray-300">LOW :</span>
                             <span className="font-semibold text-gray-900 dark:text-gray-100">
-                              {liveData.low.toFixed(2)}
+                              {liveData.low.toFixed(4)}
                             </span>
                           </div>
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
                             <span className="font-bold text-gray-700 dark:text-gray-300">L. CRKT :</span>
                             <span className="font-semibold text-gray-900 dark:text-gray-100">
-                              {(liveData.lcl).toFixed(2)}
+                              {(liveData.lcl).toFixed(4)}
                             </span>
                           </div>
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">
                             <span className="font-bold text-gray-700 dark:text-gray-300">U. CRKT :</span>
                             <span className="font-semibold text-gray-900 dark:text-gray-100">
-                              {(liveData.ucl).toFixed(2)}
+                              {(liveData.ucl).toFixed(4)}
                             </span>
                           </div>
                           <div className="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2">

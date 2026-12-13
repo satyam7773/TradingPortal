@@ -446,7 +446,7 @@ const CreateNewUser: React.FC = () => {
       allowedExchangesArr.forEach((ex: any) => {
         const key = ex.name?.toLowerCase();
         if (key && exchangesObj.hasOwnProperty(key)) {
-          const isLockedTurnover = ['nse', 'sgx', 'others', 'mcx', 'ncdex'].includes(key);
+          const isLockedTurnover = ['nse', 'sgx', 'others'].includes(key);
 
           const fallbackArr = exchangeGroups[key] || [];
           const matchedGroupIdValue = ex.groupId ? String(ex.groupId) : (fallbackArr.length > 0 ? String(fallbackArr[0].groupId) : '');
@@ -458,13 +458,6 @@ const CreateNewUser: React.FC = () => {
             group: matchedGroupIdValue,
             highLowLimit: false
           };
-        }
-      });
-
-      ['nse', 'sgx', 'others', 'mcx', 'ncdex'].forEach((key) => {
-        if (exchangesObj[key].enabled) {
-          exchangesObj[key].turnoverBrk = true;
-          exchangesObj[key].symbolBrk = false;
         }
       });
 

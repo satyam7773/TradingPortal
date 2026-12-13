@@ -284,11 +284,11 @@ const IntradayHistory: React.FC<IntradayHistoryProps> = ({
                     <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Total</div>
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-emerald-600">{stats.highestClose.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
+                    <div className="text-2xl font-bold text-emerald-600">{stats.highestClose.toLocaleString('en-IN', { maximumFractionDigits: 4 })}</div>
                     <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">High</div>
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-red-600">{stats.lowestClose.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
+                    <div className="text-2xl font-bold text-red-600">{stats.lowestClose.toLocaleString('en-IN', { maximumFractionDigits: 4 })}</div>
                     <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Low</div>
                   </div>
                   <div>
@@ -342,16 +342,16 @@ const IntradayHistory: React.FC<IntradayHistoryProps> = ({
                           {formatDateTime(candle.timestamp)}
                         </td>
                         <td className="px-6 py-4 text-right text-sm font-mono text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                          {candle.open.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          {candle.open.toLocaleString('en-IN', { maximumFractionDigits: 4 })}
                         </td>
                         <td className="px-6 py-4 text-right text-sm font-mono text-emerald-600 dark:text-emerald-400 whitespace-nowrap font-bold">
-                          {candle.high.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          {candle.high.toLocaleString('en-IN', { maximumFractionDigits: 4 })}
                         </td>
                         <td className="px-6 py-4 text-right text-sm font-mono text-red-600 dark:text-red-400 whitespace-nowrap font-bold">
-                          {candle.low.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          {candle.low.toLocaleString('en-IN', { maximumFractionDigits: 4 })}
                         </td>
                         <td className="px-6 py-4 text-right text-sm font-mono text-slate-900 dark:text-slate-100 whitespace-nowrap font-bold">
-                          {candle.close.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          {candle.close.toLocaleString('en-IN', { maximumFractionDigits: 4 })}
                         </td>
                         <td className="px-6 py-4 text-right text-sm font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {candle.volume.toLocaleString('en-IN')}

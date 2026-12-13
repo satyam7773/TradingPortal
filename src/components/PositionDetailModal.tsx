@@ -66,7 +66,7 @@ const PositionDetailModal: React.FC<PositionDetailModalProps> = ({
       // Get live price from liveTicks using bid/ask based on position type
       const tickData = liveTicks?.[pos.token];
       const livePrice = tickData 
-        ? (pos.position === "BUY" ? tickData.bid : tickData.ask) 
+        ? (pos.position === "BUY" ? (tickData.bid === 0 ? tickData.ltp : tickData.bid) : (tickData.ask === 0 ? tickData.ltp : tickData.ask)) 
         : pos.ltp;
       
       // Get the correct quantity - check multiple possible field names

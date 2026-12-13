@@ -128,9 +128,9 @@ class OrderUpdateService {
     const sideEmoji = side === "BUY" ? "📈" : side === "SELL" ? "📉" : "📊";
     
     // Quantity Logic
-    const isMcxOrCds = exchange.toUpperCase().includes("MCX") || exchange.toUpperCase().includes("CDS");
+    const isMcxOrCdsOrNcdex = exchange.toUpperCase().includes("MCX") || exchange.toUpperCase().includes("CDS") || exchange.toUpperCase().includes("NCDEX");
     const isCallPut = tradeSymbol.toUpperCase().endsWith("CE") || tradeSymbol.toUpperCase().endsWith("PE");
-    const displayQty = (isMcxOrCds || isCallPut) && order.lotValue ? order.lotSize : order.lotValue;
+    const displayQty = (isMcxOrCdsOrNcdex || isCallPut) && order.lotValue ? order.lotSize : order.lotValue;
 
     const commonStyle = { fontWeight: "600", color: "#fff", padding: "12px" };
     const priceDisplay = order.orderPrice ? ` @ ₹${Number(order.orderPrice).toFixed(2)}` : "";

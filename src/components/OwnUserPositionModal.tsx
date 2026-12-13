@@ -96,7 +96,7 @@ const OwnUserPositionModal: React.FC<OwnUserPositionModalProps> = ({
 
       // Calculate live P&L using liveTicks for real-time updates
       const tick = p.token ? liveTicks[p.token] : null;
-      const livePrice = tick ? (p.netPosition === "BUY" ? tick.bid : tick.ask) : p.price;
+      const livePrice = tick ? (p.netPosition === "BUY" ? (tick.bid === 0 ? tick.ltp : tick.bid) : (tick.ask === 0 ? tick.ltp : tick.ask)) : p.price;
       
       const priceChange =
         p.netPosition === "BUY"
@@ -232,7 +232,7 @@ const OwnUserPositionModal: React.FC<OwnUserPositionModalProps> = ({
                 console.log(`🎨 Rendering position row [${idx}]:`, p);
                 // Get live price from liveTicks, fallback to API price
                 const tick = p.token ? liveTicks[p.token] : null;
-                const livePrice = tick ? (p.netPosition === "BUY" ? tick.bid : tick.ask) : p.price;
+                const livePrice = tick ? (p.netPosition === "BUY" ? (tick.bid === 0 ? tick.ltp : tick.bid) : (tick.ask === 0 ? tick.ltp : tick.ask)) : p.price;
                 
                 // Calculate live P&L based on current price (multiply by lotSize)
                 const priceChange =

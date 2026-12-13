@@ -310,7 +310,7 @@ const Positions: React.FC = () => {
             const currentToken = Number(pos.token);
             if (!currentToken || !feedMap.has(currentToken)) return pos;
             const tick = feedMap.get(currentToken)!;
-            const price = pos.position === "BUY" ? tick.bid : tick.ask;
+            const price = pos.position === "BUY" ? (tick.bid === 0 ? tick.ltp : tick.bid) : (tick.ask === 0 ? tick.ltp : tick.ask);
             const priceChange =
               pos.position === "BUY"
                 ? price - pos.averagePrice
@@ -379,7 +379,7 @@ const Positions: React.FC = () => {
         let positions = (result.data.positionsData || []).map((p: any) => {
           // ✅ Recalculate P&L from price × quantity (directional pricing) - same as socket updates
           const qty = p.netQuantity || 0;
-          const price = p.positionSide === "BUY" ? (p.bid || 0) : (p.ask || 0);
+          const price = p.positionSide === "BUY" ? (p.bid === 0 ? p.ltp : p.bid) : (p.ask === 0 ? p.ltp : p.ask);
           const priceChange = p.positionSide === "BUY"
             ? price - p.averagePrice
             : p.averagePrice - price;
@@ -470,7 +470,7 @@ const Positions: React.FC = () => {
             
             // ✅ Recalculate P&L from price × quantity (directional pricing) - same as socket updates
             const qty = p.netQuantity || 0;
-            const price = p.position === "BUY" ? (p.bid || 0) : (p.ask || 0);
+            const price = p.position === "BUY" ? (p.bid === 0 ? p.ltp : p.bid) : (p.ask === 0 ? p.ltp : p.ask);
             const priceChange = p.position === "BUY"
               ? price - p.averagePrice
               : p.averagePrice - price;
@@ -1196,14 +1196,13 @@ const Positions: React.FC = () => {
                         </td>
                         <td className="px-6 py-4 text-right font-mono text-sm">
                           {p.averagePrice.toLocaleString("en-IN", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
+                            maximumFractionDigits: 4,
                           })}
                         </td>
                         <td
                           className={`px-6 py-4 text-right font-mono text-sm font-bold ${getCMPColor(p.ltp, p.averagePrice)}`}
                         >
-                          {p.ltp?.toFixed(2) || "0.00"}
+                          {p.ltp?.toLocaleString("en-IN", { maximumFractionDigits: 4 }) || "0"}
                         </td>
                         <td
                           className={`px-6 py-4 text-right font-mono text-sm font-bold rounded-lg ${getPnLColor(p.pnl)}`}

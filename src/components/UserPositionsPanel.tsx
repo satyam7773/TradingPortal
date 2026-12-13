@@ -1413,7 +1413,7 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
                           // ✅ Match UserWisePosition.tsx socket calculation: use position field + lotSize
                           const tickData = liveTicks[pos.token];
                           const price = tickData 
-                            ? (pos.position === "BUY" ? tickData.bid : tickData.ask) 
+                            ? (pos.position === "BUY" ? (tickData.bid === 0 ? tickData.ltp : tickData.bid) : (tickData.ask === 0 ? tickData.ltp : tickData.ask)) 
                             : pos.price;
                           
                           const priceChange = pos.position === 'BUY'
