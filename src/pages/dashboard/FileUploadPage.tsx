@@ -279,6 +279,17 @@ export const FileUploadPage: React.FC = () => {
                     />
                     <span className="text-sm text-slate-700 dark:text-slate-300">MCX</span>
                   </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="exchangeType"
+                      value="NCDEX"
+                      checked={exchangeType === 'NCDEX'}
+                      onChange={(e) => setExchangeType(e.target.value as ExchangeType)}
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm text-slate-700 dark:text-slate-300">NCDEX</span>
+                  </label>
                 </div>
               </div>
 
@@ -445,7 +456,7 @@ export const FileUploadPage: React.FC = () => {
               <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg flex gap-3">
                 <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                 <p className="text-sm text-emerald-700 dark:text-emerald-300">
-                  Successfully uploaded {fileFormat} file to {exchangeType === 'MCX' ? 'MCX' : fileReaderType}
+                  Successfully uploaded {fileFormat} file to {exchangeType === 'MCX' ? 'MCX' : exchangeType === 'NCDEX' ? 'NCDEX' : fileReaderType}
                 </p>
               </div>
             )}

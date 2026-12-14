@@ -3,7 +3,7 @@ import { authFetch, authFetchPost, authFetchGet } from '../utils/authFetch'
 import { API_ENDPOINTS } from '../config/apiConfig'
 
 export type FileReaderType = 'OPTION' | 'FUTURE'
-export type ExchangeType = 'DEFAULT' | 'MCX'
+export type ExchangeType = 'DEFAULT' | 'MCX' | 'NCDEX'
 export type FileFormat = 'CSV' | 'EXCEL'
 
 interface FileUploadResponse {
@@ -44,6 +44,8 @@ class FileUploadService {
       let url: string
       if (exchangeType === 'MCX') {
         url = 'https://kite.rivoplus.live/api/v1/bhaav-copy/mcx'
+      } else if (exchangeType === 'NCDEX') {
+        url = 'https://kite.rivoplus.live/api/v1/bhaav-copy/ncdex'
       } else {
         url = `${import.meta.env.VITE_API_BASE_URL || 'https://api-staging.rivoplus.live'}/quotes/api/v1/bhaav-copy?fileReaderType=${fileReaderType}`
       }
