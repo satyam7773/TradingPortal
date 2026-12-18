@@ -647,12 +647,15 @@ const ScriptMaster: React.FC<ScriptMasterProps> = ({ username, userId: propsUser
                   <th className="px-4 py-3 text-right cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition" onClick={() => handleSort('reverseDelay')}>
                     <div className="flex items-center justify-end gap-2">Reverse Delay (Min) {getSortIcon('reverseDelay')}</div>
                   </th>
+                  <th className="px-4 py-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition" onClick={() => handleSort('updatedDate')}>
+                    <div className="flex items-center gap-2">Updated Date {getSortIcon('updatedDate')}</div>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-slate-700/50">
                 {sortedScripts.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                    <td colSpan={9} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
                       No scripts found
                     </td>
                   </tr>
@@ -676,6 +679,11 @@ const ScriptMaster: React.FC<ScriptMasterProps> = ({ username, userId: propsUser
                         <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{getDisplayValue(s, 'tradeAttribute')}</td>
                         <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{getDisplayValue(s, 'allowTrade')}</td>
                         <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">{getDisplayValue(s, 'reverseDelay')}</td>
+                        <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                          {s.updatedDate ? new Date(s.updatedDate).toLocaleString('en-IN', {
+                            day: '2-digit', month: 'short', year: 'numeric'
+                          }) : '-'}
+                        </td>
                       </tr>
                     ))
                 )}

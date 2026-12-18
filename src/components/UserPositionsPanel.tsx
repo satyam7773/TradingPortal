@@ -3,7 +3,7 @@
 // --- REUSE LOGIC FROM Positions.tsx ---
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useModalDepth } from '../contexts/ModalContext';
-import { Briefcase, Eye, X } from 'lucide-react';
+import { Briefcase, Eye, X, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import userManagementService from '../services/userManagementService';
@@ -12,6 +12,7 @@ import orderService from '../services/orderService';
 import FilterLayout from '../components/FilterLayout';
 import { useOrderModal } from '../hooks/useOrderModal';
 import { useUserDetailsModal } from '../hooks/useUserDetailsModal';
+import { useSorting } from '../hooks/useSorting';
 import { authFetchPost } from '../utils/authFetch';
 import ConfirmAlert from '../components/modals/ConfirmAlert';
 import OrderModal from '../components/modals/OrderModal';
@@ -173,6 +174,12 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
     if (type === 'BUY') orderModal.setIsDraggingBuy(true);
     else orderModal.setIsDraggingSell(true);
   };
+
+  // ✅ Add sorting functionality to positions table
+  const { sortColumn, sortDirection, handleSort, sortedData, getSortIcon } = useSorting({ 
+    data: filteredPositions,
+    defaultSortField: 'exchange'
+  });
 
   useEffect(() => {
     setTab(
@@ -1276,7 +1283,7 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
                 <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800 z-10 border-b-2 border-blue-100 dark:border-blue-900">
                   <tr>
                     <th className="px-3 py-4 text-center">
-                      <input type="checkbox" checked={filteredPositions.length > 0 && selectedPositions.size === filteredPositions.length} onChange={() => setSelectedPositions(selectedPositions.size === filteredPositions.length ? new Set() : new Set(filteredPositions.map(p => p.positionId)))} className="cursor-pointer" />
+                      <input type="checkbox" checked={sortedData.length > 0 && selectedPositions.size === sortedData.length} onChange={() => setSelectedPositions(selectedPositions.size === sortedData.length ? new Set() : new Set(sortedData.map(p => p.positionId)))} className="cursor-pointer" />
                     </th>
                     {/* ✅ Only show View & Own columns for non-client users (roleId !== 4) */}
                     {Number(displayRoleId) !== 4 && (
@@ -1291,19 +1298,54 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
                         <th className="px-4 py-4 text-center text-xs font-bold uppercase tracking-wider text-red-600">Sell</th>
                       </>
                     )}
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider">Exchange</th>
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider">Position</th>
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider">Symbol</th>
-                    <th className="px-6 py-4 text-center text-xs font-bold uppercase tracking-wider">Qty</th>
-                    <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider">Avg Rate</th>
-                    <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider">CMP</th>
-                    <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider">P&L</th>
+                    <th 
+                      className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('exchange')}
+                    >
+                      <div className="flex items-center gap-2">Exchange {getSortIcon('exchange')}</div>
+                    </th>
+                    <th 
+                      className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('position')}
+                    >
+                      <div className="flex items-center gap-2">Position {getSortIcon('position')}</div>
+                    </th>
+                    <th 
+                      className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('tradeSymbol')}
+                    >
+                      <div className="flex items-center gap-2">Symbol {getSortIcon('tradeSymbol')}</div>
+                    </th>
+                    <th 
+                      className="px-6 py-4 text-center text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('quantity')}
+                    >
+                      <div className="flex items-center justify-center gap-2">Qty {getSortIcon('quantity')}</div>
+                    </th>
+                    <th 
+                      className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('averagePrice')}
+                    >
+                      <div className="flex items-center justify-end gap-2">Avg Rate {getSortIcon('averagePrice')}</div>
+                    </th>
+                    <th 
+                      className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('ltp')}
+                    >
+                      <div className="flex items-center justify-end gap-2">CMP {getSortIcon('ltp')}</div>
+                    </th>
+                    <th 
+                      className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                      onClick={() => handleSort('pnl')}
+                    >
+                      <div className="flex items-center justify-end gap-2">P&L {getSortIcon('pnl')}</div>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                  {filteredPositions.length === 0 ? (
+                  {sortedData.length === 0 ? (
                     <tr><td colSpan={7 + 1 + (Number(displayRoleId) !== 4 ? 2 : 0) + (hasMarketTradeRights ? 2 : 0)} className="text-center py-8 text-gray-400">No positions found.</td></tr>
-                  ) : filteredPositions.map((p, index) => (
+                  ) : sortedData.map((p, index) => (
                     <tr key={p.positionId || `pos_${index}`} className={`hover:bg-blue-50/50 dark:hover:bg-slate-700/50 transition-colors ${selectedPositions.has(p.positionId) ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}>
                       <td className="px-3 py-4 text-center">
                         <input type="checkbox" checked={selectedPositions.has(p.positionId)} onChange={() => { const next = new Set(selectedPositions); next.has(p.positionId) ? next.delete(p.positionId) : next.add(p.positionId); setSelectedPositions(next); }} className="cursor-pointer" />

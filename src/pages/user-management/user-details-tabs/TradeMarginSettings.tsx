@@ -567,14 +567,12 @@ const TradeMarginSettings: React.FC<any> = ({ user, userDetails, onRefresh }) =>
                         )}
                         <td className="px-3 py-2 text-slate-600 dark:text-slate-300">
                           {item.expiry ? new Date(item.expiry).toLocaleString('en-IN', {
-                            day: '2-digit', month: 'short', year: 'numeric',
-                            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+                            day: '2-digit', month: 'short', year: 'numeric'
                           }) : '-'}
                         </td>
                         <td className="px-3 py-2 text-slate-600 dark:text-slate-300">
                           {item.updatedDate ? new Date(item.updatedDate).toLocaleString('en-IN', {
-                            day: '2-digit', month: 'short', year: 'numeric',
-                            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+                            day: '2-digit', month: 'short', year: 'numeric'
                           }) : '-'}
                         </td>
                       </tr>

@@ -11,6 +11,7 @@ import UserDetailsModal from '../user-management/UserDetailsModal';
 import UserScriptPnlDetailModal from '../../components/modals/UserScriptPnlDetailModal';
 import TradesModal from '../../components/modals/TradesModal';
 import { useSorting } from '../../hooks/useSorting';
+import { useDownloadReport } from '../../hooks/useDownloadReport';
 
 interface UserWisePnlData {
   username: string;
@@ -98,6 +99,13 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
     totalNetPnl: 0
   });
   const pageSize = 100;
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  // Download report hook
+  const downloadReport = useDownloadReport({
+    apiEndpoint: API_ENDPOINTS.REPORTS.USER_WISE_PNL_SUMMARY_DOWNLOAD,
+    filename: 'UserWisePnlSummary'
+  });
 
   // Refs for auto-load tracking
   const metadataLoadedRef = React.useRef(false);
@@ -140,7 +148,7 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
           from: filtersToUse.fromDate,
           to: filtersToUse.toDate,
           exchange: filtersToUse.exchange,
-          tokan: filters.selectedSymbol || scriptToken || null
+          token: filters.selectedSymbol || scriptToken || null
         }
       };
 
@@ -276,6 +284,32 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
       selectedSymbol: 0
     });
     setPnlData([]);
+  };
+
+  const handleDownloadReport = async (format: 'pdf' | 'excel') => {
+    if (pnlData.length === 0) {
+      toast.error('No user-wise P&L data to download');
+      return;
+    }
+    try {
+      setIsDownloading(true);
+      const targetUserId = filters.selectedUserId || loggedInUserId;
+      await downloadReport.download(format, {
+        userId: loggedInUserId,
+        requestTimestamp: Date.now().toString(),
+        data: {
+          userId: targetUserId,
+          from: filters.fromDate,
+          to: filters.toDate,
+          exchange: filters.exchange,
+          token: filters.selectedSymbol || scriptToken || null
+        }
+      }, { [format]: true });
+    } catch (error) {
+      console.error('Download error:', error);
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   // Get paginated data
@@ -449,6 +483,28 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
                   Clear
                 </button>
               </div>
+
+              {pnlData.length > 0 && (
+                <div className="pt-3 border-t border-gray-200 dark:border-slate-600">
+                  <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">Download</div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleDownloadReport('pdf')}
+                      disabled={isDownloading}
+                      className="flex-1 px-3 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg transition-all duration-200 text-sm font-semibold flex items-center justify-center gap-1"
+                    >
+                      <Download className="w-3 h-3" /> PDF
+                    </button>
+                    <button
+                      onClick={() => handleDownloadReport('excel')}
+                      disabled={isDownloading}
+                      className="flex-1 px-3 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded-lg transition-all duration-200 text-sm font-semibold flex items-center justify-center gap-1"
+                    >
+                      <Download className="w-3 h-3" /> Excel
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           }
         >

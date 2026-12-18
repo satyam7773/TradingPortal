@@ -33,7 +33,7 @@ const ScriptQuantityModal: React.FC<{ groupId: number; userId: number; exchangeI
     const fetchData = async () => {
       setLoading(true);
       try {
-        const res = await userManagementService.fetchScriptQuantitySettings(userId, exchangeId, groupId);
+        const res = await userManagementService.fetchScriptQuantitySettingsV2(userId, exchangeId, groupId);
         if (res?.responseCode === "0") setData(res.data);
       } catch { toast.error("Failed to load settings"); }
       finally { setLoading(false); }

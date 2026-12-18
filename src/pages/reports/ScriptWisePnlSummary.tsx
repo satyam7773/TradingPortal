@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { BarChart3, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { BarChart3, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Download } from 'lucide-react';
 import FilterLayout from '../../components/FilterLayout';
 import toast from 'react-hot-toast';
 import userManagementService from '../../services/userManagementService';
@@ -8,6 +8,7 @@ import { authFetchPost } from '../../utils/authFetch';
 import { API_ENDPOINTS } from '../../config/apiConfig';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import { useSorting } from '../../hooks/useSorting';
+import { useDownloadReport } from '../../hooks/useDownloadReport';
 import TradesModal from '../../components/modals/TradesModal';
 import ScriptPnlDetailModal from '../../components/modals/ScriptPnlDetailModal';
 
@@ -81,6 +82,13 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
     totalNetPnl: 0
   });
   const pageSize = 100;
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  // Download report hook
+  const downloadReport = useDownloadReport({
+    apiEndpoint: API_ENDPOINTS.REPORTS.SCRIPT_WISE_PNL_SUMMARY_DOWNLOAD,
+    filename: 'ScriptWisePnlSummary'
+  });
 
   const metadataLoadedRef = React.useRef(false);
   const autoLoadTriggeredRef = React.useRef(false);
@@ -150,7 +158,7 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
           from: filtersToUse.fromDate,
           to: filtersToUse.toDate,
           exchange: filtersToUse.exchange,
-          tokan: filters.selectedSymbol || null
+          token: filters.selectedSymbol || null
         }
       };
 
@@ -293,6 +301,32 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
     setPnlData([]);
   };
 
+  const handleDownloadReport = async (format: 'pdf' | 'excel') => {
+    if (pnlData.length === 0) {
+      toast.error('No script-wise P&L data to download');
+      return;
+    }
+    try {
+      setIsDownloading(true);
+      const targetUserId = userId || filters.selectedUsername || loggedInUserId;
+      await downloadReport.download(format, {
+        userId: loggedInUserId,
+        requestTimestamp: Date.now().toString(),
+        data: {
+          userId: targetUserId,
+          from: filters.fromDate,
+          to: filters.toDate,
+          exchange: filters.exchange,
+          token: filters.selectedSymbol || null
+        }
+      }, { [format]: true });
+    } catch (error) {
+      console.error('Download error:', error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   const paginatedData = useMemo(() => {
     const startIndex = currentPage * pageSize;
     return sortedPnlData.slice(startIndex, startIndex + pageSize);
@@ -431,6 +465,28 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
                   Clear
                 </button>
               </div>
+
+              {pnlData.length > 0 && (
+                <div className="pt-3 border-t border-gray-200 dark:border-slate-600">
+                  <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">Download</div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleDownloadReport('pdf')}
+                      disabled={isDownloading}
+                      className="flex-1 px-3 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg transition-all duration-200 text-sm font-semibold flex items-center justify-center gap-1"
+                    >
+                      <Download className="w-3 h-3" /> PDF
+                    </button>
+                    <button
+                      onClick={() => handleDownloadReport('excel')}
+                      disabled={isDownloading}
+                      className="flex-1 px-3 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded-lg transition-all duration-200 text-sm font-semibold flex items-center justify-center gap-1"
+                    >
+                      <Download className="w-3 h-3" /> Excel
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           }
         >

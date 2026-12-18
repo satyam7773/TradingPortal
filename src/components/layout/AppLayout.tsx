@@ -150,7 +150,7 @@ const SecondaryPanelContent: React.FC = () => {
         </div>
       }>
         <div className="h-full">
-          {SelectedComponent ? <SelectedComponent /> : (
+          {SelectedComponent ? <SelectedComponent isModalMode={true} /> : (
             <div className="p-6">
               <div className="bg-white/80 dark:bg-slate-800/90 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200/50 dark:border-slate-700/50 p-8 text-center min-h-[400px] flex flex-col items-center justify-center">
                 <div className="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-600 rounded-full flex items-center justify-center shadow-lg mb-4">

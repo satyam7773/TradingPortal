@@ -23,6 +23,7 @@ export const API_ENDPOINTS = {
     TRADES_DOWNLOAD: `${BASE_URL}/reports/trades/download`,
     TRADES_FETCH_USERS: `${BASE_URL}/reports/trades/fetchUsers`,
     DELETED_TRADES: `${BASE_URL}/reports/trades/deleted`,
+    DELETED_TRADES_DOWNLOAD: `${BASE_URL}/reports/deletedTrades/download`,
     DELETED_ORDER_STATUS: `${BASE_URL}/reports/deleted/orderStatus`,
     SETTLEMENT: `${BASE_URL}/reports/settlement`,
     SETTLEMENT_DOWNLOAD: `${BASE_URL}/reports/settlement/download`,
@@ -33,9 +34,12 @@ export const API_ENDPOINTS = {
     IP_DEVICE_SUMMARY_DOWNLOAD: `${BASE_URL}/reports/ipDeviceSummary/download`,
     IP_DEVICE_DETAILS: `${BASE_URL}/reports/ipDeviceDetails`,
     WEEKLY_ADMIN: `${BASE_URL}/reports/weeklyAdmin`,
+    WEEKLY_ADMIN_DOWNLOAD: `${BASE_URL}/reports/weeklyAdmin/download`,
     USER_WISE_POSITIONS: `${BASE_URL}/reports/userWisePositions`,
     USER_WISE_PNL_SUMMARY: `${BASE_URL}/reports/userWisePnlSummary`,
+    USER_WISE_PNL_SUMMARY_DOWNLOAD: `${BASE_URL}/reports/userWisePnlSummary/download`,
     SCRIPT_WISE_PNL_SUMMARY: `${BASE_URL}/reports/scripWisePnlSummary`,
+    SCRIPT_WISE_PNL_SUMMARY_DOWNLOAD: `${BASE_URL}/reports/scripWisePnlSummary/download`,
   },
 
   // OMS (Order Management System)
@@ -119,6 +123,7 @@ export const API_ENDPOINTS = {
     USER_WISE_QUANTITY_GROUP: `${BASE_URL}/user/api/v1/user/wise/quantity/group`,
     USER_WISE_QUANTITY_GROUP_EXCHANGE_UPDATE: `${BASE_URL}/user/api/v1/user/wise/quantity/group/exchange`,
     USER_WISE_QUANTITY_GROUP_EXCHANGE: `${BASE_URL}/user/api/v1/user/wise/quantity/group/exchange/scripQty`,
+    USER_WISE_QUANTITY_GROUP_EXCHANGEV2: `${BASE_URL}/user/api/v1/user/wise/quantity/group/exchange`,
     QUANTITY_GROUPS_USERS: (groupId: string | number, parentId: string | number) =>
       `${BASE_URL}/user/api/v1/portal/quantity-groups/users?groupId=${groupId}&parentId=${parentId}`,
     USERS_GROUPS_DROPDOWN: `${BASE_URL}/user/api/v1/portal/users/groups/dropdown`,

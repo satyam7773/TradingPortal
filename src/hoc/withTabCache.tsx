@@ -45,12 +45,19 @@ export const withTabCache = <P extends object>(
       return found
     }, [tabs, location.pathname])
 
-    // Register this page as a tab on mount (skip if in modal mode)
+    // Register this page as a tab on mount (skip if in modal mode or if already registered)
     useEffect(() => {
       // Skip tab registration for modal mode components
       const isModalMode = (props as any).isModalMode
       if (isModalMode) {
         log(`⏭️ Skipping tab registration (modal mode)`)
+        return
+      }
+      
+      // Skip if tab for this path already exists (prevents duplicate registration)
+      const tabExists = tabs.some(tab => tab.path === location.pathname)
+      if (tabExists) {
+        log(`♻️ Tab already exists for path: ${location.pathname}, skipping duplicate registration`)
         return
       }
       
@@ -61,7 +68,7 @@ export const withTabCache = <P extends object>(
       })
       // Reset restoration flag when component mounts (tab switch)
       hasRestoredRef.current = false
-    }, [location.pathname, addTab, props])
+    }, [location.pathname, addTab, tabs])
 
     // Handle cache save (memoized to prevent infinite loops)
     const handleCacheSave = useCallback((filterState: any, apiData?: any) => {
@@ -91,7 +98,7 @@ export const withTabCache = <P extends object>(
           log(`✅ Marked cache as restored`)
         }, 0)
         return () => clearTimeout(timer)
-      } else if (hasCacheData === false && !hasRestoredRef.current) {
+      } else if (!hasCacheData && !hasRestoredRef.current) {
         log(`⚠️ No cache found`)
         hasRestoredRef.current = true
       }

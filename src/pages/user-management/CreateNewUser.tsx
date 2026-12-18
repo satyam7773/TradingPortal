@@ -24,6 +24,7 @@ import { navigateWithScrollToTop } from '../../utils/navigation'
 import { userManagementService, groupService } from '../../services'
 import { UserConfigResponse } from '../../services/api.types'
 import { useTabs } from '../../hooks/useTabs'
+import { withTabCache, CacheContextProps } from '../../hoc/withTabCache'
 
 // Validation schema
 const validationSchema = Yup.object({
@@ -104,7 +105,7 @@ const exchangeData = [
   { key: 'ncdex', name: 'NCDEX', fullName: 'National Commodity & Derivatives Exchange', defaultGroup: 'NCDEX_DEFAULT', color: 'bg-green-500' }
 ]
 
-const CreateNewUser: React.FC = () => {
+const CreateNewUser: React.FC<CacheContextProps> = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const isEditMode = searchParams.get('mode') === 'edit'
@@ -1918,4 +1919,4 @@ const CreateNewUser: React.FC = () => {
   )
 }
 
-export default CreateNewUser
+export default withTabCache(CreateNewUser, { title: 'Create New User' })

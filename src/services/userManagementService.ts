@@ -1453,6 +1453,33 @@ class UserManagementService {
     }
   }
 
+    async fetchScriptQuantitySettingsV2(
+    targetUserId: number,
+    exchangeId: number,
+    groupId: number,
+  ): Promise<any> {
+    try {
+      const response = await apiClient.post(
+        API_ENDPOINTS.PORTAL.USER_WISE_QUANTITY_GROUP_EXCHANGEV2,
+        {
+          userId: 31, // Admin User ID
+          requestTimestamp: Date.now(),
+          data: {
+            exchangeId,
+            groupId,
+            userId: targetUserId,
+          },
+        },
+      );
+      return response;
+    } catch (error) {
+      console.error("❌ Failed to fetch script quantity settings:", error);
+      throw error;
+    }
+  }
+
+
+
   // If you are using LocalStorage or a Auth Provider
   async updateScriptQuantity(payload: any): Promise<any> {
     // Retrieve the actual dynamic ID
