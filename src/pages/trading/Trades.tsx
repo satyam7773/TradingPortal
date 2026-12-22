@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
-import { ArrowUpRight, ArrowDownLeft, Search, Clock, TrendingUp, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+import { ArrowUpRight, ArrowDownLeft, Search, Clock, TrendingUp, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import toast from 'react-hot-toast'
 import userManagementService from '../../services/userManagementService'
@@ -141,9 +141,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
       timeEnabled: false,
       fromTime: '00:00:00',
       toTime: '23:59:59',
-      currentPage: 0,
-      totalRecords: 0,
-      totalPages: 0
+      totalRecords: 0
     }
   }
 
@@ -197,8 +195,6 @@ const TradesPage: React.FC<TradesPageProps> = ({
   const [users, setUsers] = useState<any[]>([])
   const [exchanges, setExchanges] = useState<any[]>([])
   const [symbols, setSymbols] = useState<any[]>([])
-  const [currentPage, setCurrentPage] = useState<number>(initialFilters.currentPage)
-  const [totalPages, setTotalPages] = useState<number>(initialFilters.totalPages)
   const [totalRecords, setTotalRecords] = useState<number>(initialFilters.totalRecords)
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null)
   const [isDurationModalOpen, setIsDurationModalOpen] = useState(false)
@@ -222,8 +218,6 @@ const TradesPage: React.FC<TradesPageProps> = ({
     confirmText: 'Confirm',
     onConfirm: () => {},
   })
-  
-  const pageSize = 100
 
   const cacheInitializedRef = useRef(false)
   const metadataLoadedRef = useRef(false)
@@ -318,7 +312,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
     if (metadataLoadedRef.current && !modalFetchTriggeredRef.current) {
       modalFetchTriggeredRef.current = true
       setTimeout(() => {
-        handleView(0)
+        handleView()
       }, 100)
     }
   }, [propsUserId, propsFromDate, propsToDate, propsSymbol, propsExchange, propsToken, isModalMode])
@@ -330,7 +324,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
     if (modalFetchTriggeredRef.current) return // Skip if already fetched
     
     const timer = setTimeout(() => {
-      handleView(0)
+      handleView()
     }, 100)
     
     return () => clearTimeout(timer)
@@ -345,7 +339,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
     if (selectedSymbol || selectedUserId) return // Only auto-load if no filters set
     
     const timer = setTimeout(() => {
-      handleView(0)
+      handleView()
     }, 300)
     
     return () => clearTimeout(timer)
@@ -370,17 +364,15 @@ const TradesPage: React.FC<TradesPageProps> = ({
         timeEnabled,
         fromTime,
         toTime,
-        currentPage,
-        totalRecords,
-        totalPages
+        totalRecords
       }
-      onCacheSave!(filters, { tradesData, totalRecords, totalPages })
+      onCacheSave!(filters, { tradesData, totalRecords })
     }, 500)
     
     return () => {
       if (cacheTimerRef.current) clearTimeout(cacheTimerRef.current)
     }
-  }, [selectedUserId, selectedExchange, selectedSymbol, selectedStatus, selectedOrderType, selectedSide, fromDate, toDate, timeEnabled, fromTime, toTime, currentPage, totalRecords, totalPages, tradesData, onCacheSave, isModalMode])
+  }, [selectedUserId, selectedExchange, selectedSymbol, selectedStatus, selectedOrderType, selectedSide, fromDate, toDate, timeEnabled, fromTime, toTime, totalRecords, tradesData, onCacheSave, isModalMode])
 
   // Function to fetch symbols for a specific exchange
   const fetchSymbolsForExchange = async (exchangeName: string) => {
@@ -403,7 +395,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
     fetchSymbolsForExchange(selectedExchange)
   }, [selectedExchange])
 
-  const handleView = async (page: number = 0) => {
+  const handleView = async () => {
     // Prevent concurrent requests
     if (loading) {
       console.warn('⚠️ [handleView] Request already in progress, skipping duplicate call')
@@ -412,11 +404,10 @@ const TradesPage: React.FC<TradesPageProps> = ({
     
     setLoading(true)
     try {
-      // Build request with only fields the API uses
+      // Build request without pagination
       const apiParams: any = {
         from: fromDate,
         to: toDate,
-        page: page,
         exchange: selectedExchange !== 'All Exchanges' ? selectedExchange : 'All Exchanges'
       }
 
@@ -432,41 +423,29 @@ const TradesPage: React.FC<TradesPageProps> = ({
       // Always use selectedUserId if > 0, otherwise fall back to loggedInUserId
       const userIdForRequest = selectedUserId > 0 ? selectedUserId : loggedInUserId
       
-      // The API expects userId as the first parameter
-      // Ensure userId is explicitly included in params
       console.log('📊 [handleView] API request:', { userIdForRequest, params: { ...apiParams, userId: userIdForRequest } })
-      const response = await userManagementService.fetchTrades(userIdForRequest, { ...apiParams, userId: userIdForRequest })
+      const response = await userManagementService.fetchTradesFull(userIdForRequest, { ...apiParams, userId: userIdForRequest })
 
       if (response?.responseCode === '0') {
         const tradesList = response.data?.trades || response.data?.content || response.data || []
-        // Use 'total' for total records across all pages, fallback to 'size' for current page
         const totalSize = response.data?.total || response.data?.size || (Array.isArray(tradesList) ? tradesList.length : 0)
         setTradesData(Array.isArray(tradesList) ? tradesList : [])
         setTotalRecords(totalSize)
-        setTotalPages(Math.ceil(totalSize / pageSize))
-        setCurrentPage(page)
+        console.log('✅ Loaded', tradesList.length, 'records')
       } else {
         // Clear table on error
         console.error('❌ [handleView] API error:', response?.responseMessage, { fromDate, toDate })
         setTradesData([])
         setTotalRecords(0)
-        setTotalPages(0)
         toast.error(response?.responseMessage || 'Failed to fetch trades')
       }
     } catch (error: any) {
       console.error('❌ [handleView] Exception:', error, { fromDate, toDate })
       setTradesData([])
       setTotalRecords(0)
-      setTotalPages(0)
       toast.error('Error fetching trades')
     } finally {
       setLoading(false)
-    }
-  }
-
-  const handlePageChange = (newPage: number) => {
-    if (newPage >= 0 && newPage < totalPages) {
-      handleView(newPage)
     }
   }
 
@@ -505,8 +484,8 @@ const TradesPage: React.FC<TradesPageProps> = ({
           if (response?.responseCode === '0' || response?.success) {
             toast.success(`${selectedTradeIds.size} trade${selectedTradeIds.size > 1 ? '(s)' : ''} deleted successfully`)
             setSelectedTradeIds(new Set())
-            // Refresh the current page
-            handleView(currentPage)
+            // Refresh trades
+            handleView()
           } else {
             toast.error(response?.responseMessage || response?.message || 'Failed to delete trades')
           }
@@ -554,8 +533,6 @@ const TradesPage: React.FC<TradesPageProps> = ({
     setSelectedSide('Both')
     setTradesData([])
     setTotalRecords(0)
-    setTotalPages(0)
-    setCurrentPage(0)
   }, [loggedInUserId, exchanges, todayStr])
 
   const handleDownloadReport = async (format: 'pdf' | 'excel') => {
@@ -573,7 +550,6 @@ const TradesPage: React.FC<TradesPageProps> = ({
           to: toDate,
           exchange: selectedExchange !== 'All Exchanges' ? selectedExchange : 'All Exchanges',
           userId: userIdForRequest,
-          page: currentPage,
           tradeSymbol: selectedSymbol || ''
         },
         requestTimestamp: new Date().getTime().toString()
@@ -711,7 +687,6 @@ const TradesPage: React.FC<TradesPageProps> = ({
                       setSelectedSymbol('');
                       setTradesData([]);
                       setTotalRecords(0);
-                      setTotalPages(0);
                     }}
                     className="text-xs px-2 py-1 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 rounded transition float-right mb-2"
                   >
@@ -729,7 +704,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
-                <button onClick={() => handleView(0)} disabled={loading} className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded font-semibold text-sm transition shadow-md">View</button>
+                <button onClick={() => handleView()} disabled={loading} className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded font-semibold text-sm transition shadow-md">View</button>
                 <button onClick={handleClearFilters} className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded font-semibold text-sm transition">Clear</button>
               </div>
 
@@ -961,12 +936,13 @@ const TradesPage: React.FC<TradesPageProps> = ({
 
             <div className="sticky bottom-0 z-20 flex-shrink-0 px-6 py-4 border-t border-slate-200/50 dark:border-slate-700/50 bg-gradient-to-r from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-800 dark:via-slate-800 dark:to-slate-700 shadow-lg">
               <div className="flex items-center justify-between">
-                <div className="text-sm text-slate-600 dark:text-slate-400">Showing <span className="font-semibold text-slate-900 dark:text-white">{currentPage * pageSize + 1}</span> to <span className="font-semibold text-slate-900 dark:text-white">{Math.min((currentPage + 1) * pageSize, totalRecords)}</span> of <span className="font-semibold text-slate-900 dark:text-white">{totalRecords}</span> results</div>
-                <div className="flex items-center gap-3">
-                  <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 0 || loading} className="px-4 py-2 text-sm font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 disabled:opacity-40 transition shadow-sm inline-flex items-center gap-2"><ChevronLeft className="w-4 h-4" /> Previous</button>
-                  <span className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 rounded-lg">Page {currentPage + 1} of {totalPages}</span>
-                  <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage >= totalPages - 1 || loading} className="px-4 py-2 text-sm font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 disabled:opacity-40 transition shadow-sm inline-flex items-center gap-2">Next <ChevronRight className="w-4 h-4" /></button>
-                </div>
+                {/* <div className="text-sm text-slate-600 dark:text-slate-400">Total records: <span className="font-semibold text-slate-900 dark:text-white">{totalRecords}</span></div> */}
+                {loading && (
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                    <span className="text-sm text-slate-600 dark:text-slate-400">Loading records...</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

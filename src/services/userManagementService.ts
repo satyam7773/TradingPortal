@@ -973,6 +973,43 @@ class UserManagementService {
   }
 
   /**
+   * Fetch all trades at once (no pagination) - returns full trades list
+   */
+  async fetchTradesFull(
+    userId: number,
+    params: {
+      from?: string;
+      to?: string;
+      exchange?: string;
+      userId?: number;
+      tradeSymbol?: string;
+    } = {},
+  ): Promise<any> {
+    const request = {
+      userId,
+      data: {
+        from: params.from || new Date().toISOString().split("T")[0],
+        to: params.to || new Date().toISOString().split("T")[0],
+        exchange: params.exchange || "",
+        userId: params.userId !== undefined ? params.userId : userId,
+        page: 0,
+        tradeSymbol: params.tradeSymbol || "",
+      },
+    };
+
+    try {
+      const response = await apiClient.post<any>(
+        "oms/portal/tradesfull",
+        request,
+      );
+      return response;
+    } catch (error) {
+      console.error("❌ Failed to fetch full trades:", error);
+      throw error;
+    }
+  }
+
+  /**
    * Fetch own users (for user dropdown)
    */
   async fetchOwnUsers(userId: number): Promise<any> {

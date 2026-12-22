@@ -663,14 +663,14 @@ const PnLTable = ({
               </div>
             </td>
             <td className={`px-6 py-2.5 text-right font-mono font-bold text-sm ${(p.realisedPnl || 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-              {(p.realisedPnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              {(p.realisedPnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
             </td>
             <td className={`px-6 py-2.5 text-right font-mono font-bold text-sm ${(p.m2m || 0) >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-              {(p.m2m || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              {(p.m2m || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
             </td>
             <td className="px-6 py-2.5 text-right">
               <span className={`px-3 py-1 rounded-lg font-mono font-bold text-sm ${(p.total || 0) >= 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
-                {(p.total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                {(p.total || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
               </span>
             </td>
           </tr>

@@ -376,6 +376,24 @@ const CreateNewUser: React.FC<CacheContextProps> = () => {
     }
   }, [isEditMode, editingUserId, tabs])
 
+  // Clean up duplicate "Create New User" tab when in edit mode
+  // This runs on every change to aggressively remove any duplicate tabs
+  useEffect(() => {
+    // ALWAYS check for and remove duplicate "Create New User" tabs in edit mode
+    if (isEditMode && editingUserId) {
+      const duplicateTabsToRemove = tabs.filter(tab => 
+        tab.path === '/dashboard/create-user' && 
+        !tab.path.includes('mode=edit') &&
+        tab.title === 'Create New User'
+      )
+      
+      duplicateTabsToRemove.forEach(tab => {
+        console.log('🧹 [CreateNewUser] Removing duplicate "Create New User" tab:', tab.id, 'title:', tab.title, 'path:', tab.path);
+        removeTab(tab.id)
+      })
+    }
+  }, [isEditMode, editingUserId, tabs, removeTab])
+
   // Fetch fresh user details from API when in edit mode
   useEffect(() => {
     if (isEditMode && editingUserId && !editingUser) {
@@ -1919,4 +1937,22 @@ const CreateNewUser: React.FC<CacheContextProps> = () => {
   )
 }
 
-export default withTabCache(CreateNewUser, { title: 'Create New User' })
+// Pre-create the wrapped version to avoid recreating on every render
+const WrappedCreateNewUser = withTabCache(CreateNewUser, { isDynamic: true })
+
+// Wrapper component to conditionally apply withTabCache
+// In edit mode, don't wrap with withTabCache to prevent blank "Create New User" tab
+const CreateNewUserWrapper = () => {
+  const [searchParams] = useSearchParams()
+  const isEditMode = searchParams.get('mode') === 'edit'
+  
+  // In edit mode, return raw component without withTabCache wrapper
+  if (isEditMode) {
+    return <CreateNewUser />
+  }
+  
+  // In create mode, return pre-wrapped component
+  return <WrappedCreateNewUser />
+}
+
+export default CreateNewUserWrapper
