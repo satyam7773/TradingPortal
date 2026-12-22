@@ -42,6 +42,9 @@ interface UserWisePnlSummaryProps {
   fromDate?: string;
   toDate?: string;
   exchange?: string;
+  username?: string;
+  userId?: number;
+  symbolToken?: number;
 }
 
 const getMondayOfCurrentWeek = () => {
@@ -65,9 +68,12 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
   onClose,
   fromDate: propFromDate,
   toDate: propToDate,
-  exchange: propExchange
+  exchange: propExchange,
+  username: propUsername,
+  userId: propUserId,
+  symbolToken: propSymbolToken
 }) => {
-  console.log('🔍 [UserWisePnlSummary] Component loaded with:', { scriptToken, scriptDescription, isModal });
+
   
   const today = new Date().toLocaleDateString('en-CA');
   const monday = getMondayOfCurrentWeek();
@@ -75,10 +81,21 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
   const [filters, setFilters] = useState({
     fromDate: propFromDate || monday,
     toDate: propToDate || today,
-    selectedUserId: 0,
+    selectedUserId: propUserId || 0,
     exchange: propExchange || 'All Exchanges',
-    selectedSymbol: 0
+    selectedSymbol: propSymbolToken ? String(propSymbolToken) : 0
   });
+
+  // Sync props to filters when in modal mode - THIS IS CRITICAL
+  useEffect(() => {
+    if (!isModal) return;
+    
+    setFilters(prev => ({
+      ...prev,
+      exchange: propExchange || prev.exchange,
+      selectedSymbol: propSymbolToken ? String(propSymbolToken) : prev.selectedSymbol
+    }));
+  }, [propExchange, propSymbolToken, isModal]);
 
   const [pnlData, setPnlData] = useState<UserWisePnlData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -138,7 +155,11 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
     setCurrentPage(0);
     try {
       const filtersToUse = currentFilters || filters;
-      const targetUserId = filtersToUse.selectedUserId || loggedInUserId;
+      const targetUserId = propUserId || filtersToUse.selectedUserId || loggedInUserId;
+
+      // In modal mode, use propExchange and propSymbolToken directly
+      const payloadExchange = isModal && propExchange ? propExchange : filtersToUse.exchange;
+      const payloadToken = isModal && propSymbolToken ? propSymbolToken : (filtersToUse.selectedSymbol ? parseInt(String(filtersToUse.selectedSymbol), 10) : (scriptToken || null));
 
       const payload: any = {
         userId: targetUserId,
@@ -147,8 +168,8 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
           userId: targetUserId,
           from: filtersToUse.fromDate,
           to: filtersToUse.toDate,
-          exchange: filtersToUse.exchange,
-          token: filters.selectedSymbol || scriptToken || null
+          exchange: payloadExchange,
+          token: payloadToken
         }
       };
 
@@ -157,6 +178,7 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
 
       if (result?.responseCode === '0' && result.data?.userWisePnlSummaryData) {
         const pnlList = Array.isArray(result.data.userWisePnlSummaryData) ? result.data.userWisePnlSummaryData : [];
+        console.log('✅ [UserWisePnlSummary] API Success, records:', pnlList.length, pnlList);
         setPnlData(pnlList);
         const totalSize = pnlList.length;
         setTotalRecords(totalSize);
@@ -171,10 +193,12 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
           totalNetPnl: result.data.totalNetPnl || 0
         });
       } else {
+        console.log('❌ [UserWisePnlSummary] API Error:', result?.responseCode, result?.responseMessage);
         setPnlData([]);
         if (result?.responseMessage) toast.error(result.responseMessage);
       }
     } catch (error) {
+      console.error('❌ [UserWisePnlSummary] Exception:', error);
       toast.error('Error fetching P&L summary');
       setPnlData([]);
     } finally {
@@ -194,8 +218,9 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
       try {
         setInitialLoading(true);
 
-        // Fetch users
-        const usersResponse = await userManagementService.fetchOwnUsers(loggedInUserId);
+        // Fetch users - use passed userId if in modal, otherwise use logged-in user
+        const userIdForFetch = propUserId || loggedInUserId;
+        const usersResponse = await userManagementService.fetchOwnUsers(userIdForFetch);
         if (usersResponse?.responseCode === '0' && Array.isArray(usersResponse.data)) {
           setUsers(usersResponse.data);
         }
@@ -204,11 +229,15 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
         const exchangesResponse = await userManagementService.fetchExchanges();
         if (Array.isArray(exchangesResponse) && exchangesResponse.length > 0) {
           setExchanges(exchangesResponse);
-          const defaultExchange = exchangesResponse[0].name;
-          setFilters(prev => ({ ...prev, exchange: defaultExchange }));
+          
+          // Only set default exchange if NOT in modal mode (preserve propExchange if provided)
+          if (!isModal || !propExchange) {
+            const defaultExchange = exchangesResponse[0].name;
+            setFilters(prev => ({ ...prev, exchange: defaultExchange }));
+          }
 
           // Fetch symbols for the default exchange
-          const symbolsResponse = await userManagementService.fetchSymbols(defaultExchange);
+          const symbolsResponse = await userManagementService.fetchSymbols(isModal && propExchange ? propExchange : exchangesResponse[0].name);
           if (symbolsResponse?.responseCode === '0' && Array.isArray(symbolsResponse.data)) {
             setSymbols(symbolsResponse.data);
           }
@@ -222,7 +251,7 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
     };
 
     loadInitialData();
-  }, []);
+  }, [propUserId, loggedInUserId]);
 
   // Auto-load data
   useEffect(() => {
@@ -270,6 +299,31 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
 
     return () => clearTimeout(timer);
   }, [scriptToken, isModal]);
+
+  // When symbolToken comes in modal mode, update filter and fetch with that token + exchange
+  useEffect(() => {
+    if (!isModal || !propSymbolToken) return;
+    if (!metadataLoadedRef.current) return;
+
+    console.log('🎯 [UserWisePnlSummary] useEffect triggered for propSymbolToken:', { propSymbolToken, propExchange, isModal });
+    
+    // Update both selectedSymbol and exchange filters
+    const updatedFilters = { 
+      ...filters, 
+      selectedSymbol: propSymbolToken,
+      exchange: propExchange || filters.exchange
+    };
+    console.log('🎯 [UserWisePnlSummary] Updated filters:', updatedFilters);
+    setFilters(updatedFilters);
+    
+    // Fetch with the updated filters
+    const timer = setTimeout(() => {
+      console.log('🎯 [UserWisePnlSummary] Calling handleFetchPnlSummary with:', updatedFilters);
+      handleFetchPnlSummary(updatedFilters);
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [propSymbolToken, propExchange, isModal]);
 
   const handleFilterChange = (field: string, value: any) => {
     setFilters(prev => ({ ...prev, [field]: value }));
@@ -688,6 +742,7 @@ const UserWisePnlSummary: React.FC<UserWisePnlSummaryProps> = ({
         fromDate={filters.fromDate}
         toDate={filters.toDate}
         exchange={filters.exchange}
+        symbolToken={filters.selectedSymbol ? parseInt(String(filters.selectedSymbol), 10) : null}
       />
     )}
 

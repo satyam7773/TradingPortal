@@ -11,6 +11,7 @@ interface UserScriptPnlDetailModalProps {
   fromDate?: string;
   toDate?: string;
   exchange?: string;
+  symbolToken?: number | null;
 }
 
 const UserScriptPnlDetailModal: React.FC<UserScriptPnlDetailModalProps> = ({
@@ -20,7 +21,8 @@ const UserScriptPnlDetailModal: React.FC<UserScriptPnlDetailModalProps> = ({
   onClose,
   fromDate,
   toDate,
-  exchange
+  exchange,
+  symbolToken
 }) => {
 
 
@@ -44,6 +46,7 @@ const UserScriptPnlDetailModal: React.FC<UserScriptPnlDetailModalProps> = ({
           fromDate={fromDate}
           toDate={toDate}
           exchange={exchange}
+          symbolToken={symbolToken}
         />
       </div>
     </div>,

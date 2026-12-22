@@ -11,6 +11,9 @@ interface ScriptPnlDetailModalProps {
   fromDate?: string;
   toDate?: string;
   exchange?: string;
+  username?: string;
+  userId?: number;
+  symbolToken?: number;
 }
 
 const ScriptPnlDetailModal: React.FC<ScriptPnlDetailModalProps> = ({
@@ -20,11 +23,12 @@ const ScriptPnlDetailModal: React.FC<ScriptPnlDetailModalProps> = ({
   onClose,
   fromDate,
   toDate,
-  exchange
+  exchange,
+  username,
+  userId,
+  symbolToken
 }) => {
-  React.useEffect(() => {
-    console.log('ScriptPnlDetailModal mounted/updated:', { isOpen, scriptToken, scriptDescription });
-  }, [isOpen, scriptToken, scriptDescription]);
+
 
   if (!isOpen) return null;
 
@@ -46,6 +50,9 @@ const ScriptPnlDetailModal: React.FC<ScriptPnlDetailModalProps> = ({
           fromDate={fromDate}
           toDate={toDate}
           exchange={exchange}
+          username={username}
+          userId={userId}
+          symbolToken={symbolToken}
         />
       </div>
     </div>,

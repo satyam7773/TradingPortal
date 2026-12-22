@@ -21,6 +21,7 @@ interface ScriptWisePnlData {
   mtm: number;
   netPnl: number;
   trades: number;
+  exchange?: string;
 }
 
 interface ScriptWisePnlSummaryProps {
@@ -31,6 +32,7 @@ interface ScriptWisePnlSummaryProps {
   fromDate?: string;
   toDate?: string;
   exchange?: string;
+  symbolToken?: number | null;
 }
 
 const getMondayOfCurrentWeek = () => {
@@ -51,7 +53,8 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
   onClose,
   fromDate: propFromDate,
   toDate: propToDate,
-  exchange: propExchange
+  exchange: propExchange,
+  symbolToken: propSymbolToken
 }) => {
   const today = new Date().toLocaleDateString('en-CA');
   const monday = getMondayOfCurrentWeek();
@@ -61,7 +64,7 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
     toDate: propToDate || today,
     exchange: propExchange || 'All Exchanges',
     selectedUsername: 0,
-    selectedSymbol: 0
+    selectedSymbol: propSymbolToken ? String(propSymbolToken) : 0
   });
 
   const [pnlData, setPnlData] = useState<ScriptWisePnlData[]>([]);
@@ -73,7 +76,7 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
   const [exchanges, setExchanges] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [symbols, setSymbols] = useState<any[]>([]);
-  const [selectedScript, setSelectedScript] = useState<{ token: number; description: string; userId?: number; username?: string } | null>(null);
+  const [selectedScript, setSelectedScript] = useState<{ token: number; description: string; userId?: number; username?: string; exchange?: string; scriptToken?: number } | null>(null);
   const [summary, setSummary] = useState({
     totalPnl: 0,
     totalBrk: 0,
@@ -103,26 +106,19 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
     ...users.map(u => ({ id: u.userId, name: u.userName }))
   ], [users]);
 
+  const userNameMap = useMemo(() => {
+    const map: Record<number, string> = {};
+    users.forEach(u => {
+      map[u.userId] = u.userName;
+    });
+    return map;
+  }, [users]);
+
   const symbolOptions = useMemo(() => [
     ...symbols.map(s => ({ id: String(s.token), name: s.tradeSymbol || s }))
   ], [symbols]);
 
-  // Log incoming props for debugging
-  React.useEffect(() => {
-    console.log('📄 [ScriptWisePnlSummary] Mounted/updated with props:', { 
-      userId, 
-      username, 
-      isModal, 
-      propFromDate, 
-      propToDate, 
-      propExchange 
-    });
-    console.log('📄 [ScriptWisePnlSummary] Current filters state:', { 
-      fromDate: filters.fromDate, 
-      toDate: filters.toDate, 
-      exchange: filters.exchange 
-    });
-  }, [userId, username, isModal, propFromDate, propToDate, propExchange, filters.fromDate, filters.toDate, filters.exchange]);
+
 
   // Sync props to filters state when in modal mode
   React.useEffect(() => {
@@ -162,19 +158,14 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
         }
       };
 
-      console.log('📄 [ScriptWisePnlSummary] Fetching PnL with dates:', { 
-        from: filtersToUse.fromDate, 
-        to: filtersToUse.toDate, 
-        isModal, 
-        filtersState: filters 
-      });
+
 
       const response = await authFetchPost(API_ENDPOINTS.REPORTS.SCRIPT_WISE_PNL_SUMMARY, payload);
       const result = await response.json();
 
       if (result?.responseCode === '0' && result.data?.scripWisePnlSummaryData) {
         const pnlList = Array.isArray(result.data.scripWisePnlSummaryData) ? result.data.scripWisePnlSummaryData : [];
-        console.log('📊 [ScriptWisePnlSummary] API Response data:', pnlList.length > 0 ? { ...pnlList[0], _note: 'First item' } : 'Empty list');
+
         setPnlData(pnlList);
         const totalSize = pnlList.length;
         setTotalRecords(totalSize);
@@ -205,13 +196,27 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
     }
   };
 
+  // Sync props to filters when in modal mode - THIS IS CRITICAL
+  useEffect(() => {
+    if (!isModal) return;
+    
+    setFilters(prev => ({
+      ...prev,
+      fromDate: propFromDate || prev.fromDate,
+      toDate: propToDate || prev.toDate,
+      exchange: propExchange || prev.exchange,
+      selectedSymbol: propSymbolToken ? String(propSymbolToken) : prev.selectedSymbol
+    }));
+  }, [propFromDate, propToDate, propExchange, propSymbolToken, isModal]);
+
   useEffect(() => {
     const loadInitialData = async () => {
       try {
         setInitialLoading(true);
 
-        // Fetch users
-        const usersResponse = await userManagementService.fetchOwnUsers(loggedInUserId);
+        // Fetch users - use passed userId if provided, otherwise use logged-in user
+        const userIdForFetch = userId || loggedInUserId;
+        const usersResponse = await userManagementService.fetchOwnUsers(userIdForFetch);
         if (usersResponse?.responseCode === '0' && Array.isArray(usersResponse.data)) {
           setUsers(usersResponse.data);
         }
@@ -220,11 +225,15 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
         const exchangesResponse = await userManagementService.fetchExchanges();
         if (Array.isArray(exchangesResponse) && exchangesResponse.length > 0) {
           setExchanges(exchangesResponse);
-          const defaultExchange = exchangesResponse[0].name;
-          setFilters(prev => ({ ...prev, exchange: defaultExchange }));
+          
+          // Only set default exchange if NOT in modal mode (preserve propExchange if provided)
+          if (!isModal || !propExchange) {
+            const defaultExchange = exchangesResponse[0].name;
+            setFilters(prev => ({ ...prev, exchange: defaultExchange }));
+          }
 
           // Fetch symbols for the default exchange (matching Trades.tsx pattern)
-          const symbolsResponse = await userManagementService.fetchSymbols(defaultExchange);
+          const symbolsResponse = await userManagementService.fetchSymbols(isModal && propExchange ? propExchange : exchangesResponse[0].name);
           if (symbolsResponse?.responseCode === '0' && Array.isArray(symbolsResponse.data)) {
             setSymbols(symbolsResponse.data);
           }
@@ -238,7 +247,7 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
     };
 
     loadInitialData();
-  }, []);
+  }, [userId, loggedInUserId]);
 
   useEffect(() => {
     if (autoLoadTriggeredRef.current) return;
@@ -258,7 +267,7 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
     if (!isModal || !userId) return;
     if (!metadataLoadedRef.current) return;
 
-    console.log('Modal userId changed, fetching data:', { userId, isModal });
+
     const timer = setTimeout(() => {
       handleFetchPnlSummary();
     }, 100);
@@ -587,8 +596,10 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
                       <td 
                         className="px-4 py-3 font-semibold text-text-primary truncate cursor-pointer hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition"
                         onClick={() => {
-                          console.log('Script clicked:', { token: row.token, description: row.description, userId, username, isModal });
-                          setSelectedScript({ token: row.token, description: row.description, userId, username });
+                          const targetUserId = filters.selectedUsername || userId || loggedInUserId;
+                          const selectedUsername = userNameMap[targetUserId] || username;
+                          const scriptExchange = row.exchange || filters.exchange;
+                          setSelectedScript({ token: row.token, description: row.description, userId: targetUserId, username: selectedUsername, exchange: scriptExchange, scriptToken: row.token });
                         }}
                       >
                         {row.description}
@@ -638,14 +649,17 @@ const ScriptWisePnlSummary: React.FC<ScriptWisePnlSummaryProps> = ({
 
     {selectedScript && !isModal && (
       <ScriptPnlDetailModal
-        isOpen={!!selectedScript}
-        scriptToken={selectedScript.token}
-        scriptDescription={selectedScript.description}
-        onClose={() => setSelectedScript(null)}
-        fromDate={filters.fromDate}
-        toDate={filters.toDate}
-        exchange={filters.exchange}
-      />
+          isOpen={!!selectedScript}
+          scriptToken={selectedScript.token}
+          scriptDescription={selectedScript.description}
+          onClose={() => setSelectedScript(null)}
+          fromDate={filters.fromDate}
+          toDate={filters.toDate}
+          exchange={filters.exchange}
+          username={selectedScript.username}
+          userId={selectedScript.userId}
+          symbolToken={selectedScript.scriptToken}
+        />
     )}
 
     {selectedScript && isModal && userId && (
