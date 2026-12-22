@@ -126,7 +126,8 @@ const TradesPage: React.FC<TradesPageProps> = ({
   // Initialize state with cache if available, otherwise defaults
   const initializeFilterState = () => {
     if (cacheData && !isModalMode) {
-      return cacheData
+      // Restore cache but ALWAYS reset currentPage to 0 for fresh fetches
+      return { ...cacheData, currentPage: 0 }
     }
     const todayStr = new Date().toLocaleDateString('en-CA')
     return {
@@ -200,6 +201,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
   const [currentPage, setCurrentPage] = useState<number>(initialFilters.currentPage)
   const [totalPages, setTotalPages] = useState<number>(initialFilters.totalPages)
   const [totalRecords, setTotalRecords] = useState<number>(initialFilters.totalRecords)
+  const [hasMoreRecords, setHasMoreRecords] = useState<boolean>(true)
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null)
   const [isDurationModalOpen, setIsDurationModalOpen] = useState(false)
   const [isDealBrkModalOpen, setIsDealBrkModalOpen] = useState(false)
@@ -229,6 +231,16 @@ const TradesPage: React.FC<TradesPageProps> = ({
   const metadataLoadedRef = useRef(false)
   const cacheTimerRef = useRef<any>(null)
   const modalFetchTriggeredRef = useRef(false) // Prevent duplicate fetches in modal mode
+  const sentinelRef = useRef<HTMLDivElement>(null) // For infinite scroll
+  const isFetchingRef = useRef(false) // Prevent concurrent fetches
+  const currentPageRef = useRef(0) // Track current page for observer
+  const hasMoreRecordsRef = useRef(true) // Track if more records exist for observer
+  const tradesLoadedRef = useRef(false) // Track if data has been loaded
+  const isScrollPaginationRef = useRef(false) // Flag to indicate scroll-based pagination is active
+  const cachedFromDateRef = useRef<string>(initialFilters.fromDate) // Cache dates when View button clicked - initialize with actual value
+  const cachedToDateRef = useRef<string>(initialFilters.toDate) // Cache dates when View button clicked - initialize with actual value
+  const cachedExchangeRef = useRef<string>(initialFilters.selectedExchange) // Cache exchange when View button clicked
+  const cachedSymbolRef = useRef<string>(initialFilters.selectedSymbol) // Cache symbol when View button clicked
 
   const userOptions = useMemo(() => [
     ...users.map(u => ({ id: u.userId, name: u.userName }))
@@ -303,6 +315,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
   // Sync modal props to state when in modal mode
   useEffect(() => {
     if (!isModalMode) return
+    if (isScrollPaginationRef.current) return // Skip prop sync during scroll pagination
     
     // Reset fetch flag when modal props change (new modal opened)
     modalFetchTriggeredRef.current = false
@@ -329,7 +342,9 @@ const TradesPage: React.FC<TradesPageProps> = ({
     if (!metadataLoadedRef.current) return
     if (modalFetchTriggeredRef.current) return // Skip if already fetched
     
+    console.log('📌 [AUTO-FETCH-1] Effect running - about to call handleView(0)')
     const timer = setTimeout(() => {
+      console.log('📌 [AUTO-FETCH-1] Timeout fired - calling handleView(0)')
       handleView(0)
     }, 100)
     
@@ -344,7 +359,9 @@ const TradesPage: React.FC<TradesPageProps> = ({
     if (cacheData && apiData?.tradesData) return // Don't auto-load if cache has data
     if (selectedSymbol || selectedUserId) return // Only auto-load if no filters set
     
+    console.log('📌 [AUTO-FETCH-2] Effect running - about to call handleView(0)')
     const timer = setTimeout(() => {
+      console.log('📌 [AUTO-FETCH-2] Timeout fired - calling handleView(0)')
       handleView(0)
     }, 300)
     
@@ -403,66 +420,131 @@ const TradesPage: React.FC<TradesPageProps> = ({
     fetchSymbolsForExchange(selectedExchange)
   }, [selectedExchange])
 
-  const handleView = async (page: number = 0) => {
+  const handleView = async (page: number = 0, isAppend: boolean = false) => {
+    console.log('🎯 [handleView] CALLED with page:', page, 'isAppend:', isAppend, 'Stack:', new Error().stack?.split('\n')[2]?.trim())
+    
     // Prevent concurrent requests
-    if (loading) {
-      console.warn('⚠️ [handleView] Request already in progress, skipping duplicate call')
+    if (isFetchingRef.current) {
+      console.warn('⚠️ [handleView] Request already in progress')
+      return
+    }
+
+    // Don't fetch if no more records
+    if (isAppend && !hasMoreRecords) {
       return
     }
     
-    setLoading(true)
+    isFetchingRef.current = true
+    if (!isAppend) setLoading(true)
+    
     try {
-      // Build request with only fields the API uses
+      // Use cached dates from View button click to prevent date changes during scroll
       const apiParams: any = {
-        from: fromDate,
-        to: toDate,
+        from: cachedFromDateRef.current || fromDate,
+        to: cachedToDateRef.current || toDate,
         page: page,
-        exchange: selectedExchange !== 'All Exchanges' ? selectedExchange : 'All Exchanges'
+        exchange: cachedExchangeRef.current || (selectedExchange !== 'All Exchanges' ? selectedExchange : 'All Exchanges')
       }
 
-      // Pass tradeSymbol - API expects token value, not symbol name
       if (propsToken !== undefined && propsToken !== null) {
-        // From modal mode with token - pass token value directly
         apiParams.tradeSymbol = propsToken.toString()
+      } else if (cachedSymbolRef.current) {
+        apiParams.tradeSymbol = cachedSymbolRef.current
       } else if (selectedSymbol) {
-        // From dashboard mode - pass selected symbol (which should be token value)
         apiParams.tradeSymbol = selectedSymbol
       }
 
-      // Always use selectedUserId if > 0, otherwise fall back to loggedInUserId
       const userIdForRequest = selectedUserId > 0 ? selectedUserId : loggedInUserId
       
-      // The API expects userId as the first parameter
-      // Ensure userId is explicitly included in params
-      console.log('📊 [handleView] API request:', { userIdForRequest, params: { ...apiParams, userId: userIdForRequest } })
+      console.log('📊 [handleView] Fetching page', page, '| isAppend:', isAppend, '| Params:', apiParams)
       const response = await userManagementService.fetchTrades(userIdForRequest, { ...apiParams, userId: userIdForRequest })
 
       if (response?.responseCode === '0') {
+        console.log('📋 API Response data:', response.data)  // DEBUG: log full response
         const tradesList = response.data?.trades || response.data?.content || response.data || []
-        // Use 'total' for total records across all pages, fallback to 'size' for current page
         const totalSize = response.data?.total || response.data?.size || (Array.isArray(tradesList) ? tradesList.length : 0)
-        setTradesData(Array.isArray(tradesList) ? tradesList : [])
+        const newRecords = Array.isArray(tradesList) ? tradesList : []
+        
+        console.log(`🔍 Extracted: trades=${newRecords.length}, total=${totalSize}`)  // DEBUG
+        
+        if (isAppend) {
+          // Append new records to existing
+          setTradesData(prev => [...prev, ...newRecords])
+          setCurrentPage(page) // UPDATE CURRENT PAGE for next fetch
+          console.log('✅ Appended', newRecords.length, 'records. Total now:', tradesData.length + newRecords.length, '| Next page:', page + 1)
+        } else {
+          // Replace (initial load)
+          setTradesData(newRecords)
+          setCurrentPage(page)
+          console.log('✅ Loaded', newRecords.length, 'records (page', page, ')')
+        }
+        
         setTotalRecords(totalSize)
         setTotalPages(Math.ceil(totalSize / pageSize))
-        setCurrentPage(page)
+        
+        // Check if more records exist
+        const hasMore = (page + 1) * pageSize < totalSize
+        setHasMoreRecords(hasMore)
+        console.log('📊 Total:', totalSize, '| Pages:', Math.ceil(totalSize / pageSize), '| HasMore:', hasMore)
       } else {
-        // Clear table on error
-        console.error('❌ [handleView] API error:', response?.responseMessage, { fromDate, toDate })
-        setTradesData([])
-        setTotalRecords(0)
-        setTotalPages(0)
+        console.error('❌ API error:', response?.responseMessage)
+        if (!isAppend) {
+          setTradesData([])
+          setTotalRecords(0)
+          setTotalPages(0)
+        }
         toast.error(response?.responseMessage || 'Failed to fetch trades')
       }
     } catch (error: any) {
-      console.error('❌ [handleView] Exception:', error, { fromDate, toDate })
-      setTradesData([])
-      setTotalRecords(0)
-      setTotalPages(0)
+      console.error('❌ Exception:', error)
+      if (!isAppend) {
+        setTradesData([])
+        setTotalRecords(0)
+        setTotalPages(0)
+      }
       toast.error('Error fetching trades')
     } finally {
+      isFetchingRef.current = false
       setLoading(false)
     }
   }
+
+  // Keep refs in sync with state
+  useEffect(() => {
+    currentPageRef.current = currentPage
+  }, [currentPage])
+
+  useEffect(() => {
+    hasMoreRecordsRef.current = hasMoreRecords
+  }, [hasMoreRecords])
+
+  useEffect(() => {
+    tradesLoadedRef.current = tradesData.length > 0
+  }, [tradesData.length])
+
+  // Infinite scroll observer - EMPTY dependency array to prevent recreation
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Only trigger if data has already been loaded (not on initial mount)
+        if (entries[0].isIntersecting && hasMoreRecordsRef.current && !isFetchingRef.current && tradesLoadedRef.current) {
+          console.log('🔄 Sentinel visible - loading next page', currentPageRef.current + 1)
+          handleView(currentPageRef.current + 1, true)
+        }
+      },
+      { threshold: 0.1 }
+    )
+
+    if (sentinelRef.current) {
+      observer.observe(sentinelRef.current)
+    }
+
+    return () => {
+      if (sentinelRef.current) {
+        observer.unobserve(sentinelRef.current)
+      }
+    }
+  }, [])
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 0 && newPage < totalPages) {
@@ -505,8 +587,10 @@ const TradesPage: React.FC<TradesPageProps> = ({
           if (response?.responseCode === '0' || response?.success) {
             toast.success(`${selectedTradeIds.size} trade${selectedTradeIds.size > 1 ? '(s)' : ''} deleted successfully`)
             setSelectedTradeIds(new Set())
-            // Refresh the current page
-            handleView(currentPage)
+            // Refresh from the beginning
+            setCurrentPage(0)
+            setHasMoreRecords(true)
+            handleView(0, false)
           } else {
             toast.error(response?.responseMessage || response?.message || 'Failed to delete trades')
           }
@@ -544,6 +628,12 @@ const TradesPage: React.FC<TradesPageProps> = ({
   // Clear all filters and cache
   const handleClearFilters = useCallback(() => {
     console.log('🗑️ [Trades] Clearing all filters')
+    isScrollPaginationRef.current = false // Reset scroll pagination flag
+    cachedFromDateRef.current = '' // Clear cached dates
+    cachedToDateRef.current = ''
+    cachedExchangeRef.current = ''
+    cachedSymbolRef.current = ''
+    
     setSelectedUserId(loggedInUserId)
     setSelectedExchange(exchanges[0]?.name || '')
     setSelectedSymbol('')
@@ -729,7 +819,27 @@ const TradesPage: React.FC<TradesPageProps> = ({
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
-                <button onClick={() => handleView(0)} disabled={loading} className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded font-semibold text-sm transition shadow-md">View</button>
+                <button onClick={() => {
+                  console.log('🖱️ View button clicked')
+                  
+                  // Set flag to prevent prop overrides during scroll pagination
+                  isScrollPaginationRef.current = true
+                  
+                  // Cache current filter values for use during scroll pagination
+                  cachedFromDateRef.current = fromDate
+                  cachedToDateRef.current = toDate
+                  cachedExchangeRef.current = selectedExchange !== 'All Exchanges' ? selectedExchange : 'All Exchanges'
+                  cachedSymbolRef.current = selectedSymbol
+                  
+                  // Reset refs immediately
+                  currentPageRef.current = 0
+                  hasMoreRecordsRef.current = true
+                  
+                  setCurrentPage(0)
+                  setHasMoreRecords(true)
+                  console.log('📍 State reset: currentPage=0, hasMoreRecords=true')
+                  handleView(0, false)
+                }} disabled={loading} className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded font-semibold text-sm transition shadow-md">View</button>
                 <button onClick={handleClearFilters} className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded font-semibold text-sm transition">Clear</button>
               </div>
 
@@ -957,16 +1067,25 @@ const TradesPage: React.FC<TradesPageProps> = ({
                   })}
                 </tbody>
               </table>
+              
+              {/* Infinite scroll sentinel */}
+              <div ref={sentinelRef} className="h-4" />
             </div>
 
             <div className="sticky bottom-0 z-20 flex-shrink-0 px-6 py-4 border-t border-slate-200/50 dark:border-slate-700/50 bg-gradient-to-r from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-800 dark:via-slate-800 dark:to-slate-700 shadow-lg">
               <div className="flex items-center justify-between">
-                <div className="text-sm text-slate-600 dark:text-slate-400">Showing <span className="font-semibold text-slate-900 dark:text-white">{currentPage * pageSize + 1}</span> to <span className="font-semibold text-slate-900 dark:text-white">{Math.min((currentPage + 1) * pageSize, totalRecords)}</span> of <span className="font-semibold text-slate-900 dark:text-white">{totalRecords}</span> results</div>
-                <div className="flex items-center gap-3">
-                  <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 0 || loading} className="px-4 py-2 text-sm font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 disabled:opacity-40 transition shadow-sm inline-flex items-center gap-2"><ChevronLeft className="w-4 h-4" /> Previous</button>
-                  <span className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 rounded-lg">Page {currentPage + 1} of {totalPages}</span>
-                  <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage >= totalPages - 1 || loading} className="px-4 py-2 text-sm font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 disabled:opacity-40 transition shadow-sm inline-flex items-center gap-2">Next <ChevronRight className="w-4 h-4" /></button>
+                <div className="text-sm text-slate-600 dark:text-slate-400">Total records: <span className="font-semibold text-slate-900 dark:text-white">{totalRecords}</span> 
+                {/* • Loaded: <span className="font-semibold text-slate-900 dark:text-white">{tradesData.length}</span> */}
                 </div>
+                {loading && (
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                    <span className="text-sm text-slate-600 dark:text-slate-400">Loading more records...</span>
+                  </div>
+                )}
+                {!hasMoreRecords && tradesData.length > 0 && (
+                  <span className="text-sm text-slate-600 dark:text-slate-400">All records loaded ✓</span>
+                )}
               </div>
             </div>
           </div>
