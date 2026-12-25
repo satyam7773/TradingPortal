@@ -168,8 +168,41 @@ const Settlement: React.FC<SettlementProps> = ({
               </div>
             </div>
           }>
-          <div className="h-full bg-white/70 dark:bg-slate-800/60 rounded-xl border border-slate-200/60 shadow-lg p-6 overflow-hidden">
-             {loading ? <div>Loading...</div> : mainData && <SettlementTable data={mainData} onUserClick={(id: number) => setModalUserStack([id])} />}
+          <div className="flex flex-col h-full bg-white/70 dark:bg-slate-800/60 rounded-xl border border-slate-200/60 shadow-lg backdrop-blur-sm overflow-hidden">
+            {/* Summary Header Section */}
+            {mainData && (
+              <div className="flex-shrink-0 px-6 py-4 border-b border-slate-200/70 dark:border-slate-700/70 bg-gradient-to-r from-white/80 via-blue-50/80 to-white/80 dark:from-slate-800/80 dark:via-slate-700/80 dark:to-slate-800/80 backdrop-blur-sm">
+                <div className="flex items-center justify-between">
+                  <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Settlement Report</h1>
+                  <div className="grid grid-cols-4 gap-8">
+                    <SummaryItem 
+                      label="Profit" 
+                      value={mainData.netProfit?.netPnl || 0} 
+                      color="emerald" 
+                    />
+                    <SummaryItem 
+                      label="Loss" 
+                      value={mainData.netLoss?.netPnl || 0} 
+                      color="emerald" 
+                    />
+                    <SummaryItem 
+                      label="Total Brokerage" 
+                      value={(mainData.netProfit?.totalBrokerage || 0) + (mainData.netLoss?.totalBrokerage || 0)} 
+                      color="blue" 
+                    />
+                    <SummaryItem 
+                      label="Net Settlement" 
+                      value={(mainData.netProfit?.netPnl || 0) + (mainData.netLoss?.netPnl || 0)} 
+                      color="emerald" 
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+            {/* Table Section */}
+            <div className="flex-1 overflow-auto p-6">
+              {loading ? <div>Loading...</div> : mainData && <SettlementTable data={mainData} onUserClick={(id: number) => setModalUserStack([id])} />}
+            </div>
           </div>
         </FilterLayout>
       </div>
@@ -192,6 +225,36 @@ const Settlement: React.FC<SettlementProps> = ({
               <input type="date" value={dates.to} onChange={e => setDates({...dates, to: e.target.value})} className="px-3 py-1.5 rounded bg-slate-800 text-white text-sm border border-slate-700" />
               <button onClick={() => activeModalUserId && fetchModalData(activeModalUserId)} className="px-6 py-1.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded transition">View</button>
             </div>
+
+            {/* Modal Summary Section */}
+            {modalData && (
+              <div className="px-6 py-4 bg-[#0b1221] border-b border-slate-800 flex items-center justify-end gap-8 shrink-0">
+                <SummaryItem 
+                  label="Profit" 
+                  value={modalData.netProfit?.netPnl || 0} 
+                  color="emerald" 
+                  size="lg"
+                />
+                <SummaryItem 
+                  label="Loss" 
+                  value={modalData.netLoss?.netPnl || 0} 
+                  color="emerald" 
+                  size="lg"
+                />
+                <SummaryItem 
+                  label="Total Brokerage" 
+                  value={(modalData.netProfit?.totalBrokerage || 0) + (modalData.netLoss?.totalBrokerage || 0)} 
+                  color="blue" 
+                  size="lg"
+                />
+                <SummaryItem 
+                  label="Net Settlement" 
+                  value={(modalData.netProfit?.netPnl || 0) + (modalData.netLoss?.netPnl || 0)} 
+                  color="emerald" 
+                  size="lg"
+                />
+              </div>
+            )}
 
             <div className="flex-1 overflow-auto p-6 bg-[#0b1221]">
               {modalLoading ? <div className="text-white text-center p-10">Loading...</div> : modalData && <SettlementTable data={modalData} onUserClick={(id: number) => setModalUserStack(prev => [...prev, id])} isDark />}
@@ -247,9 +310,9 @@ const SettlementTable = ({ data, onUserClick }: any) => {
                   {sortedTableData?.map((item: any, i: number) => (
                     <tr key={i} onClick={() => item.userId && onUserClick(item.userId)} className="cursor-pointer hover:bg-slate-700 border-b border-slate-700">
                       <td className="p-3 truncate">{item.username}</td>
-                      <td className="p-3 text-right">{item.pnl?.toLocaleString()}</td>
-                      <td className="p-3 text-right">{item.brokerage?.toLocaleString()}</td>
-                      <td className="p-3 text-right font-bold text-white">{item.total?.toLocaleString()}</td>
+                      <td className="p-3 text-right">{(item.pnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                      <td className="p-3 text-right">{(item.brokerage || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                      <td className="p-3 text-right font-bold text-white">{(item.total || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -258,20 +321,20 @@ const SettlementTable = ({ data, onUserClick }: any) => {
                     {key === 'profit' ? (
                       <>
                         <td className="p-3">
-                          {showNetPl ? `Net PL: ${summary.totalNetPnl?.toLocaleString()}` : ""}
+                          {showNetPl ? `Net PL: ${(summary.totalNetPnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}` : ""}
                         </td>
-                        <td className="p-3 text-right">{summary.totalPnl?.toLocaleString()}</td>
-                        <td className="p-3 text-right">{summary.totalBrokerage?.toLocaleString()}</td>
-                        <td className="p-3 text-right">{summary.netPnl?.toLocaleString()}</td>
+                        <td className="p-3 text-right">{(summary.totalPnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                        <td className="p-3 text-right">{(summary.totalBrokerage || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                        <td className="p-3 text-right">{(summary.netPnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
                       </>
                     ) : (
                       <>
                         <td className="p-3">
-                          {showNetPl ? `Net PL: ${summary.totalNetPnl?.toLocaleString()}` : ""}
+                          {showNetPl ? `Net PL: ${(summary.totalNetPnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}` : ""}
                         </td>
-                        <td className="p-3 text-right">{summary.totalPnl?.toLocaleString()}</td>
-                        <td className="p-3 text-right">{summary.totalBrokerage?.toLocaleString()}</td>
-                        <td className="p-3 text-right">{summary.netPnl?.toLocaleString()}</td>
+                        <td className="p-3 text-right">{(summary.totalPnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                        <td className="p-3 text-right">{(summary.totalBrokerage || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                        <td className="p-3 text-right">{(summary.netPnl || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
                       </>
                     )}
                   </tr>
@@ -281,6 +344,25 @@ const SettlementTable = ({ data, onUserClick }: any) => {
           </div>
         );
       })}
+    </div>
+  );
+};
+
+const SummaryItem = ({ label, value, color, size = "lg" }: any) => {
+  const isPositive = (value || 0) >= 0;
+  const colorMap: any = {
+    emerald: isPositive ? 'text-emerald-400' : 'text-red-400',
+    blue: isPositive ? 'text-green-400' : 'text-red-400'
+  };
+
+  return (
+    <div className="flex flex-col items-end">
+      <div className={`font-mono font-bold tracking-tighter ${size === 'xl' ? 'text-3xl' : 'text-lg'} ${colorMap[color]}`}>
+        ₹{(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+      </div>
+      <div className="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-300 dark:text-slate-200 mt-1">
+        {label}
+      </div>
     </div>
   );
 };

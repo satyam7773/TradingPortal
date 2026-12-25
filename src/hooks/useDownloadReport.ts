@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { authFetchPost } from '../utils/authFetch';
+import { downloadFile } from '../utils/downloadFile';
 import toast from 'react-hot-toast';
 
 interface DownloadPayload {
@@ -13,6 +14,7 @@ interface UseDownloadReportOptions {
   filename?: string;
   onBeforeDownload?: () => void;
   onAfterDownload?: () => void;
+  allowLocationSelect?: boolean;
 }
 
 /**
@@ -21,7 +23,7 @@ interface UseDownloadReportOptions {
  * Handles:
  * - API call to download endpoint
  * - Base64 decoding of binary data
- * - File creation and download
+ * - File creation and download with optional location selection
  * - Error handling and toast notifications
  * 
  * Usage Example:
@@ -29,6 +31,7 @@ interface UseDownloadReportOptions {
  * const downloadReportLogic = useDownloadReport({
  *   apiEndpoint: 'https://api-staging.rivoplus.live/reports/positions/download',
  *   filename: 'positions',
+ *   allowLocationSelect: true,
  *   onBeforeDownload: () => console.log('Starting download...'),
  *   onAfterDownload: () => console.log('Download complete!')
  * });
@@ -51,7 +54,8 @@ export const useDownloadReport = (options: UseDownloadReportOptions) => {
     apiEndpoint,
     filename = 'report',
     onBeforeDownload,
-    onAfterDownload
+    onAfterDownload,
+    allowLocationSelect = true
   } = options;
 
   const download = useCallback(async (
@@ -75,30 +79,21 @@ export const useDownloadReport = (options: UseDownloadReportOptions) => {
       }
 
       const response = await authFetchPost(url, payload);
-
       const result = await response.json();
 
       if (result?.responseCode === '0' && result?.data) {
-        // Decode base64 binary data
-        const binaryString = atob(result.data);
-        const bytes = new Uint8Array(binaryString.length);
-        for (let i = 0; i < binaryString.length; i++) {
-          bytes[i] = binaryString.charCodeAt(i);
+        // Use new downloadFile utility with location selection support
+        const dateStr = new Date().toISOString().split('T')[0];
+        const success = await downloadFile({
+          filename: `${filename}_${dateStr}`,
+          format,
+          base64Data: result.data,
+          allowLocationSelect
+        });
+
+        if (success) {
+          onAfterDownload?.();
         }
-        const blob = new Blob([bytes]);
-
-        // Create download link and trigger download
-        const downloadUrl = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.download = `${filename}_${new Date().toISOString().split('T')[0]}.${format === 'pdf' ? 'pdf' : 'xlsx'}`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(downloadUrl);
-
-        toast.success(`${format.toUpperCase()} downloaded successfully`);
-        onAfterDownload?.();
       } else {
         const errorMsg = result?.responseMessage || `Failed to download ${format.toUpperCase()}`;
         toast.error(errorMsg);
@@ -107,7 +102,7 @@ export const useDownloadReport = (options: UseDownloadReportOptions) => {
       console.error(`Download error (${format}):`, error);
       toast.error(`Error downloading ${format.toUpperCase()} report`);
     }
-  }, [apiEndpoint, filename, onBeforeDownload, onAfterDownload]);
+  }, [apiEndpoint, filename, onBeforeDownload, onAfterDownload, allowLocationSelect]);
 
   return { download };
 };

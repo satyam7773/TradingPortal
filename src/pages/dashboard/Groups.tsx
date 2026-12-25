@@ -219,7 +219,9 @@ const Groups: React.FC = () => {
       setSelectedGroup(null)
     } catch (error: any) {
       console.error('Error uploading file:', error)
-      toast.error(error?.message || 'Failed to upload file')
+      // Extract error message from API response or error object
+      const errorMessage = error?.response?.data?.responseMessage || error?.message || 'Failed to upload file'
+      toast.error(errorMessage)
     }
   }
 

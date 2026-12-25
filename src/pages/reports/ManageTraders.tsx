@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Users, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import FilterLayout from '../../components/FilterLayout';
+import SearchableSelect from '../../components/ui/SearchableSelect';
 import toast from 'react-hot-toast';
 import userManagementService from '../../services/userManagementService';
 import { useAppSelector } from '../../hooks/reduxHooks';
@@ -59,7 +60,9 @@ const ManageTraders: React.FC = () => {
     exchange: '',
     ipDev: 'Default',
     duration: '',
-    pnl: ''
+    pnl: '',
+    selectedUserId: 0,
+    selectedSymbol: ''
   });
 
   const [trades, setTrades] = useState<TradeData[]>([]);
@@ -89,6 +92,23 @@ const ManageTraders: React.FC = () => {
   const [orderTypes] = useState(['Market', 'Limit']);
   const [buySellTypes] = useState(['BUY', 'SELL']);
 
+  // Memoized user and symbol options for SearchableSelect
+  const userOptions = useMemo(
+    () => users.map((u) => ({
+      id: u.userId,
+      name: u.userName
+    })),
+    [users]
+  );
+
+  const symbolOptions = useMemo(
+    () => symbols.map((s: any) => ({
+      id: String(s.token || s.value),
+      name: s.tradeSymbol || s.symbol || s.label || s
+    })),
+    [symbols]
+  );
+
   // Get logged in user ID
   const userDataStr = localStorage.getItem('userData');
   const userData = userDataStr ? JSON.parse(userDataStr) : null;
@@ -101,6 +121,59 @@ const ManageTraders: React.FC = () => {
   // Get hasMarketTradeRights from Redux
   const hasMarketTradeRights = useAppSelector(selectMarketTradeRight);
   const deleteTradeRight = useAppSelector(selectDeleteTrade);
+
+  // Fetch users on component mount
+  useEffect(() => {
+    const loadMetadata = async () => {
+      try {
+        // Fetch users
+        const usersResponse = await userManagementService.fetchOwnUsers(loggedInUserId);
+        if (usersResponse?.responseCode === '0') {
+          setUsers(usersResponse.data || []);
+        }
+
+        // Fetch exchanges
+        const exchangesResponse = await userManagementService.fetchExchanges();
+        if (Array.isArray(exchangesResponse) && exchangesResponse.length > 0) {
+          setExchanges(exchangesResponse);
+          
+          // Set first exchange as default and fetch its symbols
+          const firstExchangeName = exchangesResponse[0].name;
+          setFilters(prev => ({ ...prev, exchange: firstExchangeName }));
+          
+          // Fetch symbols for the first exchange
+          const symbolsResponse = await userManagementService.fetchSymbols(firstExchangeName);
+          if (symbolsResponse?.responseCode === '0' && Array.isArray(symbolsResponse.data)) {
+            setSymbols(symbolsResponse.data);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching metadata:', error);
+      }
+    };
+    if (loggedInUserId) loadMetadata();
+  }, [loggedInUserId]);
+
+  // Fetch symbols for selected exchange
+  const fetchSymbolsForExchange = async (exchangeName: string) => {
+    if (!exchangeName) {
+      setSymbols([]);
+      return;
+    }
+    try {
+      const response = await userManagementService.fetchSymbols(exchangeName);
+      if (response?.responseCode === '0' && Array.isArray(response.data)) {
+        setSymbols(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching symbols:', error);
+    }
+  };
+
+  // Fetch symbols when exchange filter changes
+  useEffect(() => {
+    fetchSymbolsForExchange(filters.exchange || 'NSE');
+  }, [filters.exchange]);
 
   // Initialize download hook
   const downloadReport = useDownloadReport({
@@ -150,7 +223,7 @@ const ManageTraders: React.FC = () => {
     try {
       const filtersToUse = currentFilters || filters;
 
-      const targetUserId = loggedInUserId;
+      const targetUserId = filtersToUse.selectedUserId > 0 ? filtersToUse.selectedUserId : loggedInUserId;
       const payload: any = {
         userId: targetUserId,
         requestTimestamp: '',
@@ -173,6 +246,7 @@ const ManageTraders: React.FC = () => {
       if (filtersToUse.ipDev && filtersToUse.ipDev !== 'Default') payload.data.ipDev = filtersToUse.ipDev;
       if (filtersToUse.duration) payload.data.duration = filtersToUse.duration;
       if (filtersToUse.pnl) payload.data.pnl = filtersToUse.pnl;
+      if (filtersToUse.selectedSymbol) payload.data.token = filtersToUse.selectedSymbol;
 
       const response = await authFetchPost(API_ENDPOINTS.REPORTS.TRADES, payload);
 
@@ -416,7 +490,9 @@ const ManageTraders: React.FC = () => {
       exchange,
       ipDev: 'Default',
       duration: '',
-      pnl: ''
+      pnl: '',
+      selectedUserId: 0,
+      selectedSymbol: ''
     });
     setTrades([]);
     setSortColumn(null);
@@ -638,6 +714,15 @@ const ManageTraders: React.FC = () => {
                 </select>
               </div>
 
+              {/* Username */}
+              <SearchableSelect
+                label="Username :"
+                items={userOptions}
+                selectedId={filters.selectedUserId}
+                onSelect={(userId) => handleFilterChange('selectedUserId', Number(userId))}
+                placeholder="Search user..."
+              />
+
               {/* Exchange */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Exchange</label>
@@ -650,6 +735,30 @@ const ManageTraders: React.FC = () => {
                     <option key={exchange.name} value={exchange.name}>{exchange.name}</option>
                   ))}
                 </select>
+              </div>
+
+              {/* Symbol */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Symbol</label>
+                  {filters.selectedSymbol && (
+                    <button
+                      onClick={() => {
+                        handleFilterChange('selectedSymbol', '');
+                        setTrades([]);
+                      }}
+                      className="text-xs px-2 py-1 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 rounded transition"
+                    >
+                      ✕ Clear
+                    </button>
+                  )}
+                </div>
+                <SearchableSelect
+                  items={symbolOptions}
+                  selectedId={filters.selectedSymbol}
+                  onSelect={(symbol) => handleFilterChange('selectedSymbol', String(symbol))}
+                  placeholder="Search symbol..."
+                />
               </div>
 
               {/* Action Buttons */}
@@ -667,30 +776,15 @@ const ManageTraders: React.FC = () => {
                     setFilters(prev => ({
                       ...prev,
                       selectedUserId: 0,
+                      selectedSymbol: '',
                       status: '',
                       orderType: '',
                       buySell: '',
                       exchange: allExchangesValue,
-                      symbols: '',
-                      selectedSymbolToken: 0
+                      duration: '',
+                      pnl: ''
                     }));
                     setTrades([]);
-                    
-                    // Fetch symbols for All Exchanges
-                    userManagementService.fetchSymbols(allExchangesValue).then(res => {
-                      let symbolsData = res;
-                      // Handle both auto-unwrapped (array) and non-unwrapped (object with data) responses
-                      if (res?.responseCode === '0' && res.data) {
-                        symbolsData = res.data;
-                      }
-                      if (Array.isArray(symbolsData) && symbolsData.length > 0) {
-                        setSymbols(symbolsData);
-                      } else {
-                        setSymbols([]);
-                      }
-                    }).catch(() => {
-                      setSymbols([]);
-                    });
                   }}
                   className="flex-1 px-4 py-2 bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 transition-all duration-200 text-sm font-semibold"
                 >

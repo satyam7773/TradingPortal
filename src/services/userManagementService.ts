@@ -946,6 +946,7 @@ class UserManagementService {
       page?: number;
       userId?:number;
       tradeSymbol?: string;
+      limit?: number;
     } = {},
   ): Promise<any> {
     const request = {
@@ -956,6 +957,7 @@ class UserManagementService {
         exchange: params.exchange || "",
         userId: params.userId !== undefined ? params.userId : userId,  // Use first param as fallback, not 0
         page: params.page || 0,
+        limit: params.limit || 20000,
         tradeSymbol: params.tradeSymbol || "",
       },
     };

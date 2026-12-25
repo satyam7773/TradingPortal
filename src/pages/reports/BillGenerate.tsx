@@ -3,6 +3,7 @@ import FilterLayout from '../../components/FilterLayout';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import userManagementService from '../../services/userManagementService';
 import toast from 'react-hot-toast';
+import { downloadFileWithLocation, downloadOrPreviewFile } from '../../utils/fileDownload';
 
 interface BillGenerateProps {
   username?: string;
@@ -105,22 +106,15 @@ const BillGenerate: React.FC<BillGenerateProps> = ({ username, userId, roleId, u
                 const blob = new Blob([byteArray], {
                     type: select === 'PDF' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                 });
-                const url = URL.createObjectURL(blob);
 
-                if (isPreview && select === 'PDF') {
-                    window.open(url, '_blank');
-                } else {
-                    const downloadLink = document.createElement("a");
-                    downloadLink.href = url;
+                const extension = select === 'EXCEL' ? 'xlsx' : 'pdf';
+                const filename = `Bill_${fromDate}_${toDate}.${extension}`;
 
-
-                    // Replace it with this logic:
-                    const extension = select === 'EXCEL' ? 'xlsx' : 'pdf';
-                    downloadLink.download = `Bill_${fromDate}_${toDate}.${extension}`;
-
-                    downloadLink.click();
-                }
-                toast.success(isPreview ? 'Opening preview...' : 'Download started');
+                // Use new download utility with location picker
+                await downloadOrPreviewFile(blob, filename, {
+                    preview: isPreview,
+                    useCustomLocation: !isPreview // Show save dialog only for downloads, not preview
+                });
             } else {
                 toast.error(response?.responseMessage || 'Failed to generate report');
             }

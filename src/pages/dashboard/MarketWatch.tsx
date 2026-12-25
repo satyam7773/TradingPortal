@@ -2760,16 +2760,19 @@ const MarketWatch: React.FC = () => {
                               <div className="text-center font-bold text-blue-600 dark:text-blue-400 text-sm">BID QTY</div>
                               <div className="text-center font-bold text-blue-600 dark:text-blue-400 text-sm">BID PRICE</div>
                             </div>
-                            {[...Array(5)].map((_, i) => (
-                              <div key={i} className="grid grid-cols-2 gap-2 mb-1">
-                                <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-blue-600 dark:text-blue-400 font-semibold">
-                                  {i === 0 ? (liveData.buyQty || 0) : 0}
+                            {[...Array(5)].map((_, i) => {
+                              const bidDepth = liveData.bids?.[i]
+                              return (
+                                <div key={i} className="grid grid-cols-2 gap-2 mb-1">
+                                  <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-blue-600 dark:text-blue-400 font-semibold">
+                                    {bidDepth?.qty || 0}
+                                  </div>
+                                  <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-blue-600 dark:text-blue-400 font-semibold">
+                                    {bidDepth?.price || liveData.bid}
+                                  </div>
                                 </div>
-                                <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-blue-600 dark:text-blue-400 font-semibold">
-                                  {liveData.bid}
-                                </div>
-                              </div>
-                            ))}
+                              )
+                            })}
                             <div className="text-center mt-2 py-2 bg-blue-100 dark:bg-blue-900/30 rounded font-bold text-blue-700 dark:text-blue-300">
                               {liveData.buyQty || 0}
                             </div>
@@ -2781,16 +2784,19 @@ const MarketWatch: React.FC = () => {
                               <div className="text-center font-bold text-red-600 dark:text-red-400 text-sm">ASK PRICE</div>
                               <div className="text-center font-bold text-red-600 dark:text-red-400 text-sm">ASK QTY</div>
                             </div>
-                            {[...Array(5)].map((_, i) => (
-                              <div key={i} className="grid grid-cols-2 gap-2 mb-1">
-                                <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-red-600 dark:text-red-400 font-semibold">
-                                  {liveData.ask}
+                            {[...Array(5)].map((_, i) => {
+                              const askDepth = liveData.asks?.[i]
+                              return (
+                                <div key={i} className="grid grid-cols-2 gap-2 mb-1">
+                                  <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-red-600 dark:text-red-400 font-semibold">
+                                    {askDepth?.price || liveData.ask}
+                                  </div>
+                                  <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-red-600 dark:text-red-400 font-semibold">
+                                    {askDepth?.qty || 0}
+                                  </div>
                                 </div>
-                                <div className="text-center py-2 bg-white dark:bg-slate-700 rounded text-red-600 dark:text-red-400 font-semibold">
-                                  {i === 0 ? (liveData.sellQty || 0) : 0}
-                                </div>
-                              </div>
-                            ))}
+                              )
+                            })}
                             <div className="text-center mt-2 py-2 bg-red-100 dark:bg-red-900/30 rounded font-bold text-red-700 dark:text-red-300">
                               {liveData.sellQty || 0}
                             </div>
