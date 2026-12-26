@@ -532,7 +532,7 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
   const [qty, setQty] = useState('');
   const [rateBy, setRateBy] = useState('Market Price');
   const [price, setPrice] = useState('');
-  const [brokerage, setBrokerage] = useState(true);  // ✅ Brokerage checkbox state (default true)
+  const [brokerage, setBrokerage] = useState(false);  // ✅ Brokerage checkbox state (default false)
 
   // --- Fetch current market price for selected script in filter panel ---
   useEffect(() => {
@@ -648,7 +648,7 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
     setQty('');
     setRateBy('Market Price');
     setPrice('');
-    setBrokerage(true);  // ✅ Reset brokerage to true
+    setBrokerage(false);  // ✅ Reset brokerage to false
   }, []);
 
   useEffect(() => {
