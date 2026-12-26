@@ -111,7 +111,7 @@ const DealBrkDetailsModal: React.FC<DealBrkDetailsModalProps> = ({ isOpen, trade
                 </div>
                 <div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Price</p>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">{data.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">{data.price.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</p>
                 </div>
                 <div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Execution Time</p>
@@ -141,7 +141,7 @@ const DealBrkDetailsModal: React.FC<DealBrkDetailsModalProps> = ({ isOpen, trade
                             <td className={`px-4 py-3 text-right font-mono font-bold whitespace-nowrap ${
                               (item.amount ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                             }`}>
-                              {(item.amount ?? 0) >= 0 ? '+' : ''}{(item.amount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                              {(item.amount ?? 0) >= 0 ? '+' : ''}{(item.amount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                             </td>
                           </tr>
                         ))}
@@ -170,7 +170,7 @@ const DealBrkDetailsModal: React.FC<DealBrkDetailsModalProps> = ({ isOpen, trade
                             <td className={`px-4 py-3 text-right font-mono font-bold whitespace-nowrap ${
                               (item.amount ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                             }`}>
-                              {(item.amount ?? 0) >= 0 ? '+' : ''}{(item.amount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                              {(item.amount ?? 0) >= 0 ? '+' : ''}{(item.amount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                             </td>
                           </tr>
                         ))}

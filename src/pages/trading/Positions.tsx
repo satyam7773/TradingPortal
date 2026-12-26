@@ -1196,18 +1196,19 @@ const Positions: React.FC = () => {
                         </td>
                         <td className="px-6 py-4 text-right font-mono text-sm">
                           {p.averagePrice.toLocaleString("en-IN", {
+                            minimumFractionDigits: 4,
                             maximumFractionDigits: 4,
                           })}
                         </td>
                         <td
                           className={`px-6 py-4 text-right font-mono text-sm font-bold ${getCMPColor(p.ltp, p.averagePrice)}`}
                         >
-                          {p.ltp?.toLocaleString("en-IN", { maximumFractionDigits: 4 }) || "0"}
+                          {p.ltp?.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 }) || "0"}
                         </td>
                         <td
                           className={`px-6 py-4 text-right font-mono text-sm font-bold rounded-lg ${getPnLColor(p.pnl)}`}
                         >
-                          {p.pnl.toFixed(2)}
+                          {p.pnl.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
                       </tr>
                     ))}

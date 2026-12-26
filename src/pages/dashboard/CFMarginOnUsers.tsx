@@ -484,23 +484,23 @@ const CFMarginOnUsers: React.FC<CFMarginOnUsersProps> = ({ username, userId, rol
                           {pos.quantity}
                         </td>
                         <td className="px-6 py-4 text-right font-mono text-sm text-slate-600 dark:text-slate-400">
-                          ₹{pos.averagePrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          ₹{pos.averagePrice.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
                         <td className="px-6 py-4 text-right font-mono text-sm text-slate-600 dark:text-slate-400">
-                          ₹{pos.cmp.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          ₹{pos.cmp.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
                         <td className={`px-6 py-4 text-right font-mono text-sm font-bold rounded-lg ${
                           pos.pnl > 0 ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' :
                           pos.pnl < 0 ? 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20' :
                           'text-slate-600 dark:text-slate-400'
                         }`}>
-                          ₹{pos.pnl.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          ₹{pos.pnl.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
                         <td className="px-6 py-4 text-right font-mono text-sm text-slate-600 dark:text-slate-400">
-                          ₹{pos.margin.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          ₹{pos.margin.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
                         <td className="px-6 py-4 text-right font-mono text-sm text-slate-600 dark:text-slate-400">
-                          {pos.cfMargin.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          {pos.cfMargin.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
                       </tr>
                     ))}

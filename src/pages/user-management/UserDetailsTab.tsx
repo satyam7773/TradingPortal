@@ -460,7 +460,7 @@ const UserDetailsTab: React.FC<UserDetailsTabProps> = ({ user, userDetails, getT
             <Activity className="w-6 h-6 opacity-80" />
           </div>
           <p className="text-blue-100 text-xs font-medium mb-0.5">Balance</p>
-          <p className="text-xl font-bold">₹{userDetails.userProfile.balance.toFixed(2)}</p>
+          <p className="text-xl font-bold">₹{userDetails.userProfile.balance.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</p>
         </div>
 
         {/* Net Amount Card */}
@@ -469,7 +469,7 @@ const UserDetailsTab: React.FC<UserDetailsTabProps> = ({ user, userDetails, getT
             <TrendingUp className="w-6 h-6 opacity-80" />
           </div>
           <p className="text-purple-100 text-xs font-medium mb-0.5">Net Amount</p>
-          <p className="text-xl font-bold">₹{(userDetails.userProfile.credits + userDetails.userProfile.balance).toFixed(2)}</p>
+          <p className="text-xl font-bold">₹{(userDetails.userProfile.credits + userDetails.userProfile.balance).toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</p>
         </div>
       </div>
 

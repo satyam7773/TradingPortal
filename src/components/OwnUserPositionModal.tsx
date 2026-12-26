@@ -173,7 +173,7 @@ const OwnUserPositionModal: React.FC<OwnUserPositionModalProps> = ({
                   : "text-slate-600"
             }`}
           >
-            ₹{stats.totalPnL.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+            ₹{stats.totalPnL.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
           </p>
         </div>
       </div>
@@ -295,10 +295,10 @@ const OwnUserPositionModal: React.FC<OwnUserPositionModalProps> = ({
                       {p.netQuantity}
                     </td>
                     <td className="px-6 py-4 text-right text-sm font-mono text-slate-900 dark:text-white">
-                      ₹{p.netAvgPrice.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                      ₹{p.netAvgPrice.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                     </td>
                     <td className={`px-6 py-4 text-right text-sm font-mono font-bold ${livePrice >= p.netAvgPrice ? "text-emerald-600" : "text-red-600"}`}>
-                      ₹{livePrice.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                      ₹{livePrice.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                     </td>
                     <td
                       className={`px-6 py-4 text-right text-sm font-mono font-bold ${
@@ -309,7 +309,7 @@ const OwnUserPositionModal: React.FC<OwnUserPositionModalProps> = ({
                             : "text-slate-600"
                       }`}
                     >
-                      ₹{livePnl.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                        ₹{livePnl.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                     </td>
                     <td
                       className={`px-6 py-4 text-right text-sm font-mono font-bold ${

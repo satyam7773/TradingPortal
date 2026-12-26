@@ -886,7 +886,7 @@ const UserWisePosition: React.FC = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <StatCard
                 label="M2M P&L"
-                value={`₹${positionData?.totalPnl?.toFixed(2) || '0'}`}
+                value={`₹${positionData?.totalPnl?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) || '0.0000'}`}
                 icon={TrendingUp}
                 color={positionData?.totalPnl >= 0 ? 'bg-green-500' : 'bg-red-500'}
               />
@@ -1029,26 +1029,26 @@ const UserWisePosition: React.FC = () => {
                               </span>
                             </td>
                             <td className="px-1.5 py-1.5 text-xs text-right font-bold\">{position.lots}</td>
-                            <td className="px-3 py-1.5 text-xs text-right">{position.averagePrice?.toFixed(2)}</td>
+                            <td className="px-3 py-1.5 text-xs text-right">{position.averagePrice?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>
                             <td className="px-3 py-1.5 text-xs text-right font-bold">
                               {(() => {
                                 const cmpPrice = position.position === 'BUY' ? position.bid : position.ask;
-                                return <span className={getHighlightClass('ltp' as keyof PriceChange)}>{cmpPrice?.toFixed(2) || '0.00'}</span>;
+                                return <span className={getHighlightClass('ltp' as keyof PriceChange)}>{cmpPrice?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) || '0.0000'}</span>;
                               })()}
                             </td>
                             <td className="px-3 py-1.5 text-xs text-right font-bold">
-                              <span className={position.pnl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{position.pnl?.toFixed(0)}</span>
+                              <span className={position.pnl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{position.pnl?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</span>
                             </td>
                             <td className="px-3 py-1.5 text-xs text-right font-bold">
                               <span className={position.pnlPercentage >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{position.pnlPercentage?.toFixed(2)}%</span>
                             </td>
                             <td className="px-3 py-1.5 text-xs text-right font-bold">
-                              <span className={position.realisedPnl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{position.realisedPnl?.toFixed(0)}</span>
+                              <span className={position.realisedPnl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{position.realisedPnl?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</span>
                             </td>
                             <td className="px-3 py-1.5 text-xs text-right font-bold">
-                              <span className={position.totalPnl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{position.totalPnl?.toFixed(0)}</span>
+                              <span className={position.totalPnl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{position.totalPnl?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</span>
                             </td>
-                            <td className="px-3 py-1.5 text-xs text-right">{position.marginUsed?.toFixed(2)}</td>
+                            <td className="px-3 py-1.5 text-xs text-right">{position.marginUsed?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>
                           </tr>
                         );
                       })}

@@ -509,7 +509,7 @@ const AccountSummary: React.FC<AccountSummaryProps> = ({
                                                         )}
                                                     </td>
                                                     <td className="text-right px-4 py-3 text-xs text-slate-900 dark:text-white whitespace-nowrap">
-                                                        {row.price || row.price === 0 ? `₹${row.price?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '-'}
+                                                        {row.price || row.price === 0 ? `₹${row.price?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}` : '-'}
                                                     </td>
                                                     <td className={`text-left px-4 py-3 text-xs font-semibold whitespace-nowrap ${typeColorClass}`}>
                                                         {row.type || '-'}

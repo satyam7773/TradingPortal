@@ -851,7 +851,7 @@ const UserList: React.FC = () => {
                       </span>
                     </td>
                     <td className="px-2 py-2 text-right">
-                      <span className={`${getBalanceColor(user.balance)} text-sm font-semibold`}>{user.balance != null ? user.balance.toFixed(2) : '-'}</span>
+                      <span className={`${getBalanceColor(user.balance)} text-sm font-semibold`}>{user.balance != null ? user.balance.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : '-'}</span>
                     </td>
                     <td className="px-2 py-2 text-right">
                       <div className="flex items-center justify-end gap-1">

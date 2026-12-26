@@ -323,19 +323,19 @@ const PositionDetailModal: React.FC<PositionDetailModalProps> = ({
                             </span>
                           </td>
                           <td className="px-3 py-3 text-center font-bold text-slate-900 dark:text-white whitespace-nowrap">{pos.quantity}</td>
-                          <td className="px-3 py-3 text-right font-mono text-slate-900 dark:text-white whitespace-nowrap">{pos.averagePrice?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                          <td className="px-3 py-3 text-right font-mono text-slate-900 dark:text-white font-semibold whitespace-nowrap">{pos.ltp?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                          <td className="px-3 py-3 text-right font-mono text-slate-900 dark:text-white whitespace-nowrap">{pos.averagePrice?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>
+                          <td className="px-3 py-3 text-right font-mono text-slate-900 dark:text-white font-semibold whitespace-nowrap">{pos.ltp?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>
                           <td className={`px-3 py-3 text-right font-bold whitespace-nowrap ${pos.pnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                            {pos.pnl?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            {pos.pnl?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                           </td>
                           <td className={`px-3 py-3 text-right font-bold whitespace-nowrap ${pos.pnlPercentage >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                             {pos.pnlPercentage?.toFixed(2)}%
                           </td>
                           <td className={`px-3 py-3 text-right font-bold whitespace-nowrap ${pos.realisedPnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                            {pos.realisedPnl?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            {pos.realisedPnl?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                           </td>
                           <td className={`px-3 py-3 text-right font-bold whitespace-nowrap ${pos.totalPnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                            {pos.totalPnl?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            {pos.totalPnl?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                           </td>
                           <td className="px-3 py-3 text-right font-mono text-slate-900 dark:text-white whitespace-nowrap">{pos.marginUsed?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                           <td className="px-3 py-3 text-center font-bold text-slate-900 dark:text-white whitespace-nowrap">{pos.positionDays}</td>
@@ -352,7 +352,7 @@ const PositionDetailModal: React.FC<PositionDetailModalProps> = ({
 
               {/* Bottom Summary */}
               <div className="border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-4 py-3 text-xs text-slate-700 dark:text-slate-300 font-semibold flex-shrink-0">
-                <p>Total Buy: {data.totalBuy}, Total Sell: {data.totalSell}, Open Position: {filteredPositions.length} {selectedPosition?.position} At {selectedPosition?.averagePrice?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                <p>Total Buy: {data.totalBuy}, Total Sell: {data.totalSell}, Open Position: {filteredPositions.length} {selectedPosition?.position} At {selectedPosition?.averagePrice?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</p>
               </div>
             </div>
           </div>

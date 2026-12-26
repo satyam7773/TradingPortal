@@ -1148,7 +1148,7 @@ const UserDetailsModal: React.FC<UserDetailsModalProps> = ({ user, onClose, onTo
                                           {/* Balance */}
                                           <td className="px-2 py-2 text-right">
                                             <span className={`${getBalanceColor(childUser.balance || 0)} text-sm font-semibold`}>
-                                              {(childUser.balance || 0).toFixed(2)}
+                                              {(childUser.balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                                             </span>
                                           </td>
 

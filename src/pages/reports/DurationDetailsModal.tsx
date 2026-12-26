@@ -130,10 +130,10 @@ const DurationDetailsModal: React.FC<DurationDetailsModalProps> = ({ isOpen, tra
                             {trade.quantity}
                           </td>
                           <td className={`px-4 py-3 text-right font-mono font-bold whitespace-nowrap ${typeColorClass(trade.side)}`}>
-                            {trade.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            {trade.price.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                           </td>
                           <td className={`px-4 py-3 text-right font-mono font-bold whitespace-nowrap ${trade.deal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-                            {trade.deal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            {trade.deal.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                           </td>
                           <td className="px-4 py-3 text-center text-slate-600 dark:text-slate-300 whitespace-nowrap">
                             {trade.squareOffQty}

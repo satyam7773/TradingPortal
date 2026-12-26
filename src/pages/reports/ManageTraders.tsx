@@ -1002,7 +1002,7 @@ const ManageTraders: React.FC = () => {
 
                         {/* Price */}
                         <td className={`px-4 py-3 text-sm text-right font-mono font-bold ${typeColorClass}`}>
-                          {trade.price?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          {trade.price?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
 
                         {/* Brk (Brokerage) */}
@@ -1034,7 +1034,7 @@ const ManageTraders: React.FC = () => {
                             }
                           }}
                         >
-                          {trade.pnl?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          {trade.pnl?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
 
                         {/* Duration */}
@@ -1093,7 +1093,7 @@ const ManageTraders: React.FC = () => {
 
                         {/* Reference Price */}
                         <td className="px-4 py-3 text-xs text-right text-slate-600 dark:text-slate-300 font-mono">
-                          {trade.referencePrice ? trade.referencePrice.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-'}
+                          {trade.referencePrice ? trade.referencePrice.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : '-'}
                         </td>
 
                         {/* Order Method */}

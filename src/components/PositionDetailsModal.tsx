@@ -200,7 +200,7 @@ const PositionDetailsModal: React.FC<PositionDetailsModalProps> = ({
           <div className="text-center">
             <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase">Total P&L</p>
             <p className={`text-2xl font-bold ${stats.totalPnL > 0 ? "text-emerald-600" : stats.totalPnL < 0 ? "text-red-600" : "text-slate-600"}`}>
-              ₹{stats.totalPnL.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+              ₹{stats.totalPnL.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
             </p>
           </div>
         </div>
@@ -275,13 +275,13 @@ const PositionDetailsModal: React.FC<PositionDetailsModalProps> = ({
                         {p.netQuantity !== undefined ? p.netQuantity : p.quantity}
                       </td>
                       <td className="px-6 py-4 text-right text-sm font-mono text-slate-900 dark:text-white">
-                        ₹{p.averagePrice.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                        ₹{p.averagePrice.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                       </td>
                       <td className={`px-6 py-4 text-right text-sm font-mono font-bold ${livePrice! >= p.averagePrice ? "text-emerald-600" : "text-red-600"}`}>
-                        ₹{livePrice?.toLocaleString("en-IN", { minimumFractionDigits: 2 }) || "0.00"}
+                        ₹{livePrice?.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 }) || "0.0000"}
                       </td>
                       <td className={`px-6 py-4 text-right text-sm font-mono font-bold ${unrealisedPnl > 0 ? "text-emerald-600" : unrealisedPnl < 0 ? "text-red-600" : "text-slate-600"}`}>
-                        ₹{unrealisedPnl.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                        ₹{unrealisedPnl.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                       </td>
                       <td className={`px-6 py-4 text-right text-sm font-mono font-bold ${unrealisedPnlPercentage > 0 ? "text-emerald-600" : unrealisedPnlPercentage < 0 ? "text-red-600" : "text-slate-600"}`}>
                         {unrealisedPnlPercentage.toFixed(2)}%

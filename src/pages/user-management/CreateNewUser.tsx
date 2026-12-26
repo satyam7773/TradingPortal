@@ -1316,7 +1316,7 @@ const CreateNewUser: React.FC<CacheContextProps> = () => {
                           <div className="bg-surface-secondary rounded-xl p-4 border border-border-primary">
                             <p className="text-xs text-text-secondary mb-1 uppercase tracking-wide">Remaining</p>
                             <p className={`text-2xl font-bold ${(values.pnlSharing || 0) > availablePnl ? 'text-red-500' : 'text-text-primary'}`}>
-                              {(availablePnl - (values.pnlSharing || 0)).toFixed(2)}
+                              {(availablePnl - (values.pnlSharing || 0)).toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                             </p>
                           </div>
                         </div>
@@ -1358,12 +1358,12 @@ const CreateNewUser: React.FC<CacheContextProps> = () => {
                         <div className="grid grid-cols-2 gap-4 mt-4">
                           <div className="bg-surface-secondary rounded-xl p-4 border border-border-primary">
                             <p className="text-xs text-text-secondary mb-1 uppercase tracking-wide">Our</p>
-                            <p className="text-2xl font-bold text-pink-500">{availableBrokerage}.00</p>
+                            <p className="text-2xl font-bold text-pink-500">{availableBrokerage.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</p>
                           </div>
                           <div className="bg-surface-secondary rounded-xl p-4 border border-border-primary">
                             <p className="text-xs text-text-secondary mb-1 uppercase tracking-wide">Remaining</p>
                             <p className={`text-2xl font-bold ${(values.brokerageSharing || 0) > availableBrokerage ? 'text-red-500' : 'text-text-primary'}`}>
-                              {(availableBrokerage - (values.brokerageSharing || 0)).toFixed(2)}
+                              {(availableBrokerage - (values.brokerageSharing || 0)).toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                             </p>
                           </div>
                         </div>

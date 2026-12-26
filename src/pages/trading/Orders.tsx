@@ -875,7 +875,7 @@ const OrdersPage: React.FC<OrdersPageProps> = ({ cacheData, apiData, onCacheSave
                             </td>
 
                             <td className={`px-4 py-3.5 text-right text-sm font-mono font-bold ${sideColorClass}`}>
-                              {order.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              {order.price.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                             </td>
 
                             <td className="px-4 py-3.5 text-right text-sm font-mono text-slate-800 dark:text-slate-200">
@@ -891,7 +891,7 @@ const OrdersPage: React.FC<OrdersPageProps> = ({ cacheData, apiData, onCacheSave
                               {order.deviceId || '-'}
                             </td>
                             <td className="px-4 py-3.5 text-right text-sm font-mono text-slate-800 dark:text-slate-200">
-                              {order.referencePrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              {order.referencePrice.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                             </td>
                             <td className="px-4 py-3.5 text-left text-sm text-slate-800 dark:text-slate-200 uppercase font-semibold">
                               {order.orderMethod}

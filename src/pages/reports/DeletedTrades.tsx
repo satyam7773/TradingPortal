@@ -734,7 +734,7 @@ const DeletedTrades: React.FC<DeletedTradesProps> = ({
 
                         {/* Order Price */}
                         <td className={`px-4 py-3 text-sm text-right font-mono font-bold ${typeColorClass}`}>
-                          {trade.orderPrice?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          {trade.orderPrice?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
 
                         {/* Brk (Brokerage) */}
@@ -744,7 +744,7 @@ const DeletedTrades: React.FC<DeletedTradesProps> = ({
 
                         {/* Deal */}
                         <td className="px-4 py-3 text-sm text-right font-mono font-bold text-slate-600 dark:text-slate-300">
-                          {trade.deal?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          {trade.deal?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
 
                         {/* Status */}

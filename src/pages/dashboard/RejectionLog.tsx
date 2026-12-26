@@ -522,10 +522,10 @@ const RejectionLog: React.FC<RejectionLogProps> = ({
                           {log.quantity}
                         </td>
                         <td className={`px-4 py-3 text-right text-sm font-mono font-bold ${sideColorClass}`}>
-                          ₹{log.price.toFixed(2)}
+                          ₹{log.price.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
                         <td className={`px-4 py-3 text-right text-sm font-mono font-bold ${sideColorClass}`}>
-                          ₹{log.referencePrice.toFixed(2)}
+                          ₹{log.referencePrice.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
                         <td className="px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-300">
                           {log.orderMethod || '-'}

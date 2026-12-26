@@ -901,12 +901,12 @@ const TradesPage: React.FC<TradesPageProps> = ({
                         </td>
 
                         <td className={`px-6 py-4 text-right text-sm font-mono font-bold ${tradeColorClass}`}>
-                          {trade.price?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          {trade.price?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
 
                         {/* REFERENCE PRICE - Repositioned next to main price */}
                         <td className="px-6 py-4 text-right text-xs text-slate-600 dark:text-slate-300 font-mono">
-                          {trade.referencePrice ? trade.referencePrice.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-'}
+                          {trade.referencePrice ? trade.referencePrice.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : '-'}
                         </td>
 
                         <td 
@@ -934,7 +934,7 @@ const TradesPage: React.FC<TradesPageProps> = ({
                             }
                           }}
                         >
-                          {trade.realisedPnl?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          {trade.realisedPnl?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                         </td>
 
                         <td className={`px-6 py-4 text-center ${

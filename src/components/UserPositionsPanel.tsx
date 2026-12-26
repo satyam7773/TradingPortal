@@ -1253,12 +1253,12 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
                 <div className="w-20 text-center"><div className="text-xl font-bold text-slate-900 dark:text-white">{stats.total}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Total</div></div>
                 <div className="w-20 text-center"><div className="text-xl font-bold text-blue-600">{stats.buy}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Buy</div></div>
                 <div className="w-20 text-center"><div className="text-xl font-bold text-red-600">{stats.sell}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Sell</div></div>
-                <div className="w-36 text-center"><div className={`text-xl font-bold ${stats.pnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>₹{stats.pnl.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">PnL</div></div>
-                <div className="w-36 text-center"><div className="text-xl font-bold text-orange-600">₹{stats.brokerage.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Bk</div></div>
-                <div className="w-36 text-center"><div className="text-xl font-bold text-blue-600">₹{stats.balance.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Bal</div></div>
-                {isClient && (<div className="w-36 text-center"><div className="text-xl font-bold text-purple-600">₹{stats.credits.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">CRD</div></div>)}
-                <div className="w-36 text-center"><div className={`text-xl font-bold ${stats.equity >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>₹{stats.equity.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Equity</div></div>
-                <div className="w-36 text-center"><div className={`text-xl font-bold ${stats.totalPnL >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>₹{stats.totalPnL.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Total P&L</div></div>
+                <div className="w-36 text-center"><div className={`text-xl font-bold ${stats.pnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>₹{stats.pnl.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">PnL</div></div>
+                <div className="w-36 text-center"><div className="text-xl font-bold text-orange-600">₹{stats.brokerage.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Bk</div></div>
+                <div className="w-36 text-center"><div className="text-xl font-bold text-blue-600">₹{stats.balance.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Bal</div></div>
+                {isClient && (<div className="w-36 text-center"><div className="text-xl font-bold text-purple-600">₹{stats.credits.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">CRD</div></div>)}
+                <div className="w-36 text-center"><div className={`text-xl font-bold ${stats.equity >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>₹{stats.equity.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Equity</div></div>
+                <div className="w-36 text-center"><div className={`text-xl font-bold ${stats.totalPnL >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>₹{stats.totalPnL.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</div><div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Total P&L</div></div>
               </div>
             </div>
           </div>
@@ -1367,9 +1367,9 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
                       <td className="px-6 py-4 text-left"><span className={`text-xs font-bold uppercase px-2 py-1 rounded border ${p.position === 'BUY' ? 'text-blue-600 border-blue-200 bg-blue-50' : 'text-red-600 border-red-200 bg-red-50'}`}>{p.position}</span></td>
                       <td className={`px-6 py-4 text-left font-bold cursor-pointer hover:underline ${p.position === 'BUY' ? 'text-blue-600' : 'text-red-600'}`} onClick={() => { setTradesModalSymbol(p.tradeSymbol); setTradesModalToken(p.token || null); setTradesModalExchange(p.exchange); setShowTradesModal(true); }}>{p.tradeSymbol}</td>
                       <td className="px-6 py-4 text-center font-bold text-sm">{p.quantity}</td>
-                      <td className="px-6 py-4 text-right font-mono text-sm">{p.averagePrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                      <td className={`px-6 py-4 text-right font-mono text-sm font-bold ${getCMPColor(p.ltp, p.averagePrice)}`}>{p.ltp?.toFixed(2) || '0.00'}</td>
-                      <td className={`px-6 py-4 text-right font-mono text-sm font-bold rounded-lg ${getPnLColor(p.pnl)}`}>{p.pnl.toFixed(2)}</td>
+                      <td className="px-6 py-4 text-right font-mono text-sm">{p.averagePrice.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>
+                      <td className={`px-6 py-4 text-right font-mono text-sm font-bold ${getCMPColor(p.ltp, p.averagePrice)}`}>{p.ltp?.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) || '0.0000'}</td>
+                      <td className={`px-6 py-4 text-right font-mono text-sm font-bold rounded-lg ${getPnLColor(p.pnl)}`}>{p.pnl.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1494,10 +1494,10 @@ const UserPositionsPanel: React.FC<UserPositionsPanelProps> = ({ username, userI
                                 </span>
                               </td>
                               <td className="px-6 py-4 text-right text-sm font-bold text-slate-900 dark:text-white">{pos.netQuantity || pos.quantity}</td>
-                              <td className="px-6 py-4 text-right text-sm font-mono text-slate-900 dark:text-white">₹{pos.averagePrice?.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-                              <td className="px-6 py-4 text-right text-sm font-mono text-slate-900 dark:text-white font-bold">₹{price?.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+                              <td className="px-6 py-4 text-right text-sm font-mono text-slate-900 dark:text-white">₹{pos.averagePrice?.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>
+                              <td className="px-6 py-4 text-right text-sm font-mono text-slate-900 dark:text-white font-bold">₹{price?.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>
                               <td className={`px-6 py-4 text-right text-sm font-mono font-bold ${livePnl > 0 ? "text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20" : livePnl < 0 ? "text-red-600 bg-red-50 dark:bg-red-900/20" : "text-slate-600"}`}>
-                                ₹{livePnl?.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                                ₹{livePnl?.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                               </td>
                               <td className={`px-6 py-4 text-right text-sm font-mono font-bold ${livePnlPercentage > 0 ? "text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20" : livePnlPercentage < 0 ? "text-red-600 bg-red-50 dark:bg-red-900/20" : "text-slate-600"}`}>
                                 {livePnlPercentage?.toFixed(2)}%
